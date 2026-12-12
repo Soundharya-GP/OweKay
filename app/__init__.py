@@ -6,6 +6,7 @@ from app.routes.auth_routes import auth_bp
 from app.routes.expense_routes import expense_bp
 from app.routes.group_routes import group_bp
 from app.routes.health import health_bp
+from app.routes.me_routes import me_bp
 from app.routes.user_routes import user_bp
 
 
@@ -42,6 +43,7 @@ def create_app():
 
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(me_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(group_bp)
     app.register_blueprint(expense_bp)

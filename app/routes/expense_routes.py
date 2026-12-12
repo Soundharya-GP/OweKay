@@ -8,7 +8,7 @@ from app.services.expense_service import (
     InvalidSplitTypeError,
     PayerNotMemberError,
 )
-from app.utils.auth import require_group_member
+from app.utils.auth import get_current_user_id, require_group_member
 
 expense_bp = Blueprint("expenses", __name__, url_prefix="/api/groups")
 
@@ -19,6 +19,9 @@ def add_expense(group_id):
     data = request.get_json(silent=True) or {}
 
     paid_by = data.get("paid_by")
+    if paid_by is None:
+        paid_by = get_current_user_id()
+
     description = data.get("description")
     amount_paise = data.get("amount_paise")
     category = data.get("category") or "other"
@@ -36,7 +39,7 @@ def add_expense(group_id):
         return (
             jsonify(
                 {
-                    "error": "paid_by (integer), description, and amount_paise (integer) are required"
+                    "error": "description and amount_paise (integer) are required, and paid_by must be an integer if provided"
                 }
             ),
             400,

@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from flask_jwt_extended import jwt_required
 
 from app.services import user_service
 from app.services.user_service import EmailAlreadyExistsError, UserNotFoundError, PasswordWeakError
@@ -37,12 +38,14 @@ def register():
 
 
 @user_bp.route("", methods=["GET"])
+@jwt_required()
 def list_users():
     users = user_service.get_all_users()
     return jsonify([user.to_dict() for user in users]), 200
 
 
 @user_bp.route("/<int:user_id>", methods=["GET"])
+@jwt_required()
 def get_user(user_id):
     try:
         user = user_service.get_user(user_id)

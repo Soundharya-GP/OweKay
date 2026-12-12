@@ -34,6 +34,10 @@ def get_group(group_id):
     return group
 
 
+def get_user_groups(user_id):
+    return group_repository.find_groups_by_user(user_id)
+
+
 def add_member(group_id, user_id):
     get_group(group_id)
     user = user_service.get_user(user_id)

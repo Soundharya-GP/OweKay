@@ -18,7 +18,7 @@ from app.services.settlement_service import (
     IdempotencyConflictError,
     InvalidSettlementError,
 )
-from app.utils.auth import require_group_member
+from app.utils.auth import get_current_user_id, require_group_member
 
 group_bp = Blueprint("groups", __name__, url_prefix="/api/groups")
 
@@ -27,20 +27,30 @@ group_bp = Blueprint("groups", __name__, url_prefix="/api/groups")
 @jwt_required()
 def create_group():
     data = request.get_json(silent=True) or {}
+    current_user_id = get_current_user_id()
 
     name = data.get("name")
-    created_by = data.get("created_by")
+    if not isinstance(name, str) or not name.strip():
+        return jsonify({"error": "name is required"}), 400
 
-    if (
-        not isinstance(name, str)
-        or not name.strip()
-        or isinstance(created_by, bool)
-        or not isinstance(created_by, int)
-    ):
-        return jsonify({"error": "name and created_by (integer) are required"}), 400
+    if "created_by" in data and data["created_by"] is not None:
+        created_by = data["created_by"]
+        if (
+            isinstance(created_by, bool)
+            or not isinstance(created_by, int)
+            or created_by != current_user_id
+        ):
+            return (
+                jsonify(
+                    {
+                        "error": "created_by does not match the authenticated user"
+                    }
+                ),
+                400,
+            )
 
     try:
-        group = group_service.create_group(name, created_by)
+        group = group_service.create_group(name, current_user_id)
     except ValueError as err:
         return jsonify({"error": str(err)}), 400
     except UserNotFoundError as err:
@@ -173,23 +183,36 @@ def record_settlement(group_id):
         )
 
     data = request.get_json(silent=True) or {}
-    from_user_id = data.get("from_user_id")
+    current_user_id = get_current_user_id()
+
+    if "from_user_id" in data and data["from_user_id"] is not None:
+        from_user_id = data["from_user_id"]
+        if (
+            isinstance(from_user_id, bool)
+            or not isinstance(from_user_id, int)
+            or from_user_id != current_user_id
+        ):
+            return (
+                jsonify(
+                    {
+                        "error": "from_user_id does not match the authenticated user"
+                    }
+                ),
+                400,
+            )
+
     to_user_id = data.get("to_user_id")
     amount_paise = data.get("amount_paise")
 
     if (
-        isinstance(from_user_id, bool)
-        or not isinstance(from_user_id, int)
-        or isinstance(to_user_id, bool)
+        isinstance(to_user_id, bool)
         or not isinstance(to_user_id, int)
         or isinstance(amount_paise, bool)
         or not isinstance(amount_paise, int)
     ):
         return (
             jsonify(
-                {
-                    "error": "from_user_id, to_user_id, and amount_paise (integers) are required"
-                }
+                {"error": "to_user_id and amount_paise (integers) are required"}
             ),
             400,
         )
@@ -197,7 +220,7 @@ def record_settlement(group_id):
     try:
         settlement, created = settlement_service.record_settlement(
             group_id=group_id,
-            from_user_id=from_user_id,
+            from_user_id=current_user_id,
             to_user_id=to_user_id,
             amount_paise=amount_paise,
             idempotency_key=idempotency_key,

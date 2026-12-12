@@ -31,6 +31,15 @@ def find_by_id(group_id):
     return db.session.get(Group, group_id)
 
 
+def find_groups_by_user(user_id):
+    return (
+        Group.query.join(GroupMember, Group.id == GroupMember.group_id)
+        .filter(GroupMember.user_id == user_id)
+        .order_by(Group.id.asc())
+        .all()
+    )
+
+
 def find_member(group_id, user_id):
     return GroupMember.query.filter_by(
         group_id=group_id, user_id=user_id
