@@ -8,11 +8,13 @@ from app.services.expense_service import (
     InvalidSplitTypeError,
     PayerNotMemberError,
 )
+from app.utils.auth import require_group_member
 
 expense_bp = Blueprint("expenses", __name__, url_prefix="/api/groups")
 
 
 @expense_bp.route("/<int:group_id>/expenses", methods=["POST"])
+@require_group_member
 def add_expense(group_id):
     data = request.get_json(silent=True) or {}
 
@@ -65,6 +67,7 @@ def add_expense(group_id):
 
 
 @expense_bp.route("/<int:group_id>/expenses", methods=["GET"])
+@require_group_member
 def list_group_expenses(group_id):
     try:
         expenses = expense_service.get_group_expenses(group_id)

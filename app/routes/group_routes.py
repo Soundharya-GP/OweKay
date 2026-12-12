@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from flask_jwt_extended import jwt_required
 
 from app.services import (
     activity_service,
@@ -17,11 +18,13 @@ from app.services.settlement_service import (
     IdempotencyConflictError,
     InvalidSettlementError,
 )
+from app.utils.auth import require_group_member
 
 group_bp = Blueprint("groups", __name__, url_prefix="/api/groups")
 
 
 @group_bp.route("", methods=["POST"])
+@jwt_required()
 def create_group():
     data = request.get_json(silent=True) or {}
 
@@ -47,6 +50,7 @@ def create_group():
 
 
 @group_bp.route("/<int:group_id>", methods=["GET"])
+@require_group_member
 def get_group(group_id):
     try:
         group = group_service.get_group(group_id)
@@ -57,6 +61,7 @@ def get_group(group_id):
 
 
 @group_bp.route("/<int:group_id>/members", methods=["POST"])
+@require_group_member
 def add_member(group_id):
     data = request.get_json(silent=True) or {}
     user_id = data.get("user_id")
@@ -87,6 +92,7 @@ def add_member(group_id):
 
 
 @group_bp.route("/<int:group_id>/balances", methods=["GET"])
+@require_group_member
 def get_group_balances(group_id):
     try:
         result = balance_service.get_group_balances(group_id)
@@ -97,6 +103,7 @@ def get_group_balances(group_id):
 
 
 @group_bp.route("/<int:group_id>/activity", methods=["GET"])
+@require_group_member
 def get_group_activity(group_id):
     raw_limit = request.args.get("limit")
     if raw_limit is None:
@@ -132,6 +139,7 @@ def get_group_activity(group_id):
 
 
 @group_bp.route("/<int:group_id>/summary", methods=["GET"])
+@require_group_member
 def get_group_summary(group_id):
     try:
         summary = expense_service.get_group_summary(group_id)
@@ -142,6 +150,7 @@ def get_group_summary(group_id):
 
 
 @group_bp.route("/<int:group_id>/settle-up", methods=["GET"])
+@require_group_member
 def get_group_settle_up(group_id):
     try:
         plan = settle_up_service.get_settle_up_plan(group_id)
@@ -152,6 +161,7 @@ def get_group_settle_up(group_id):
 
 
 @group_bp.route("/<int:group_id>/settlements", methods=["POST"])
+@require_group_member
 def record_settlement(group_id):
     idempotency_key = request.headers.get("Idempotency-Key", "").strip()
     if not idempotency_key or len(idempotency_key) > 64:

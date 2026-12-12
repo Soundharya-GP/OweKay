@@ -1,3 +1,4 @@
+from datetime import timedelta
 import os
 from urllib.parse import quote_plus
 from dotenv import load_dotenv
@@ -16,3 +17,10 @@ class Config:
         f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+    if not JWT_SECRET_KEY:
+        raise RuntimeError(
+            "JWT_SECRET_KEY is missing. Please set JWT_SECRET_KEY in your .env file."
+        )
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
