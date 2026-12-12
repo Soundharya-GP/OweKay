@@ -6,3 +6,4 @@ docs/INTERVIEW_NOTES.md
 docs/
 ~$*
 .agents/
+.pytest_cache/
