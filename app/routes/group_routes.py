@@ -6,11 +6,16 @@ from app.services import (
     expense_service,
     group_service,
     settle_up_service,
+    settlement_service,
 )
 from app.services.group_service import (
     AlreadyMemberError,
     GroupNotFoundError,
     UserNotFoundError,
+)
+from app.services.settlement_service import (
+    IdempotencyConflictError,
+    InvalidSettlementError,
 )
 
 group_bp = Blueprint("groups", __name__, url_prefix="/api/groups")
@@ -144,3 +149,58 @@ def get_group_settle_up(group_id):
         return jsonify({"error": str(err)}), 404
 
     return jsonify(plan), 200
+
+
+@group_bp.route("/<int:group_id>/settlements", methods=["POST"])
+def record_settlement(group_id):
+    idempotency_key = request.headers.get("Idempotency-Key", "").strip()
+    if not idempotency_key or len(idempotency_key) > 64:
+        return (
+            jsonify(
+                {"error": "Idempotency-Key header is required (max 64 chars)"}
+            ),
+            400,
+        )
+
+    data = request.get_json(silent=True) or {}
+    from_user_id = data.get("from_user_id")
+    to_user_id = data.get("to_user_id")
+    amount_paise = data.get("amount_paise")
+
+    if (
+        isinstance(from_user_id, bool)
+        or not isinstance(from_user_id, int)
+        or isinstance(to_user_id, bool)
+        or not isinstance(to_user_id, int)
+        or isinstance(amount_paise, bool)
+        or not isinstance(amount_paise, int)
+    ):
+        return (
+            jsonify(
+                {
+                    "error": "from_user_id, to_user_id, and amount_paise (integers) are required"
+                }
+            ),
+            400,
+        )
+
+    try:
+        settlement, created = settlement_service.record_settlement(
+            group_id=group_id,
+            from_user_id=from_user_id,
+            to_user_id=to_user_id,
+            amount_paise=amount_paise,
+            idempotency_key=idempotency_key,
+        )
+    except GroupNotFoundError as err:
+        return jsonify({"error": str(err)}), 404
+    except InvalidSettlementError as err:
+        return jsonify({"error": str(err)}), 400
+    except IdempotencyConflictError as err:
+        return jsonify({"error": str(err)}), 409
+
+    status_code = 201 if created else 200
+    return (
+        jsonify({"created": created, "settlement": settlement.to_dict()}),
+        status_code,
+    )

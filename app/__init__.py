@@ -20,6 +20,7 @@ def create_app():
     from app.models.expense_split import ExpenseSplit  # noqa: F401
     from app.models.group import Group  # noqa: F401
     from app.models.group_member import GroupMember  # noqa: F401
+    from app.models.settlement import Settlement  # noqa: F401
     from app.models.user import User  # noqa: F401
 
     with app.app_context():

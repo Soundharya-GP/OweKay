@@ -1,4 +1,4 @@
-from app.repositories import expense_repository
+from app.repositories import expense_repository, settlement_repository
 from app.services import group_service
 from app.services.group_service import GroupNotFoundError
 from app.utils.money import paise_to_rupees
@@ -9,6 +9,8 @@ def get_group_balances(group_id):
 
     paid_by_user = expense_repository.get_total_paid_by_group(group_id)
     owed_by_user = expense_repository.get_total_owed_by_group(group_id)
+    sent_by_user = settlement_repository.get_total_sent_by_group(group_id)
+    received_by_user = settlement_repository.get_total_received_by_group(group_id)
 
     ordered_members = sorted(group.members, key=lambda m: m.user_id)
 
@@ -19,7 +21,9 @@ def get_group_balances(group_id):
         user_id = member.user_id
         paid_paise = paid_by_user.get(user_id, 0)
         owed_paise = owed_by_user.get(user_id, 0)
-        net_paise = paid_paise - owed_paise
+        sent_paise = sent_by_user.get(user_id, 0)
+        received_paise = received_by_user.get(user_id, 0)
+        net_paise = paid_paise - owed_paise + sent_paise - received_paise
         total_net_paise += net_paise
 
         balances.append(
