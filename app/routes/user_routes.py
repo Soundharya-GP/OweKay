@@ -1,15 +1,15 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required
 
 from app.services import user_service
-from app.services.user_service import EmailAlreadyExistsError, UserNotFoundError, PasswordWeakError
+from app.utils.errors import BadRequestError, get_json_body
 
 user_bp = Blueprint("users", __name__, url_prefix="/api/users")
 
 
 @user_bp.route("/register", methods=["POST"])
 def register():
-    data = request.get_json(silent=True) or {}
+    data = get_json_body()
 
     name = data.get("name")
     email = data.get("email")
@@ -23,17 +23,11 @@ def register():
         or not isinstance(password, str)
         or not password
     ):
-        return jsonify({"error": "name, email, and password are required"}), 400
+        raise BadRequestError("name, email, and password are required")
 
-    try:
-        user = user_service.register_user(
-            name.strip(), email.strip().lower(), password
-        )
-    except EmailAlreadyExistsError as err:
-        return jsonify({"error": str(err)}), 409
-    except PasswordWeakError as err:
-        return jsonify({"error": str(err)}), 400
-
+    user = user_service.register_user(
+        name.strip(), email.strip().lower(), password
+    )
     return jsonify(user.to_dict()), 201
 
 
@@ -47,9 +41,5 @@ def list_users():
 @user_bp.route("/<int:user_id>", methods=["GET"])
 @jwt_required()
 def get_user(user_id):
-    try:
-        user = user_service.get_user(user_id)
-    except UserNotFoundError as err:
-        return jsonify({"error": str(err)}), 404
-
+    user = user_service.get_user(user_id)
     return jsonify(user.to_dict()), 200

@@ -2,7 +2,6 @@ from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required
 
 from app.services import group_service, user_service
-from app.services.user_service import UserNotFoundError
 from app.utils.auth import get_current_user_id
 
 me_bp = Blueprint("me", __name__, url_prefix="/api/me")
@@ -12,11 +11,7 @@ me_bp = Blueprint("me", __name__, url_prefix="/api/me")
 @jwt_required()
 def get_me():
     user_id = get_current_user_id()
-    try:
-        user = user_service.get_user(user_id)
-    except UserNotFoundError as err:
-        return jsonify({"error": str(err)}), 404
-
+    user = user_service.get_user(user_id)
     return (
         jsonify(
             {

@@ -1,14 +1,14 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 
 from app.services import auth_service
-from app.services.auth_service import InvalidCredentialsError
+from app.utils.errors import BadRequestError, get_json_body
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 
 @auth_bp.route("/login", methods=["POST"])
 def login():
-    data = request.get_json(silent=True) or {}
+    data = get_json_body()
 
     email = data.get("email")
     password = data.get("password")
@@ -19,11 +19,7 @@ def login():
         or not isinstance(password, str)
         or not password
     ):
-        return jsonify({"error": "email and password are required"}), 400
+        raise BadRequestError("email and password are required")
 
-    try:
-        result = auth_service.login_user(email, password)
-    except InvalidCredentialsError as err:
-        return jsonify({"error": str(err)}), 401
-
+    result = auth_service.login_user(email, password)
     return jsonify(result), 200

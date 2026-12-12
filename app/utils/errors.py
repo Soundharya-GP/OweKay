@@ -1,0 +1,100 @@
+from flask import jsonify, request
+from werkzeug.exceptions import HTTPException
+
+from app.extensions import db, jwt
+from app.services.auth_service import InvalidCredentialsError
+from app.services.expense_service import (
+    InvalidAmountError,
+    InvalidSplitError,
+    InvalidSplitTypeError,
+    PayerNotMemberError,
+)
+from app.services.group_service import AlreadyMemberError, GroupNotFoundError
+from app.services.settlement_service import (
+    IdempotencyConflictError,
+    InvalidSettlementError,
+)
+from app.services.user_service import (
+    EmailAlreadyExistsError,
+    PasswordWeakError,
+    UserNotFoundError,
+)
+
+
+class BadRequestError(Exception):
+    pass
+
+
+class NotGroupMemberError(Exception):
+    pass
+
+
+def error_response(message, code):
+    return jsonify({"error": message, "code": code}), code
+
+
+def get_json_body():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise BadRequestError("Invalid JSON body")
+    return data
+
+
+EXCEPTION_STATUS_CODES = [
+    (BadRequestError, 400),
+    (InvalidAmountError, 400),
+    (InvalidSplitError, 400),
+    (InvalidSplitTypeError, 400),
+    (PayerNotMemberError, 400),
+    (PasswordWeakError, 400),
+    (InvalidSettlementError, 400),
+    (ValueError, 400),
+    (InvalidCredentialsError, 401),
+    (NotGroupMemberError, 403),
+    (GroupNotFoundError, 404),
+    (UserNotFoundError, 404),
+    (EmailAlreadyExistsError, 409),
+    (AlreadyMemberError, 409),
+    (IdempotencyConflictError, 409),
+]
+
+
+def register_error_handlers(app):
+    for exc_class, status_code in EXCEPTION_STATUS_CODES:
+        app.register_error_handler(
+            exc_class,
+            lambda err, code=status_code: error_response(str(err), code),
+        )
+
+    @app.errorhandler(HTTPException)
+    def handle_http_exception(err):
+        code = err.code or 500
+        if code == 400:
+            message = "Bad request"
+        elif code == 404:
+            message = "Resource not found"
+        elif code == 405:
+            message = "Method not allowed"
+        elif code == 415:
+            message = "Unsupported media type"
+        else:
+            message = err.description or err.name
+        return error_response(message, code)
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_exception(err):
+        db.session.rollback()
+        app.logger.exception("Unhandled exception: %s", err)
+        return error_response("Internal server error", 500)
+
+    @jwt.unauthorized_loader
+    def handle_missing_token(reason):
+        return error_response("Missing authorization token", 401)
+
+    @jwt.invalid_token_loader
+    def handle_invalid_token(reason):
+        return error_response("Invalid authorization token", 401)
+
+    @jwt.expired_token_loader
+    def handle_expired_token(jwt_header, jwt_payload):
+        return error_response("Token has expired", 401)
