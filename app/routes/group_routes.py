@@ -5,6 +5,7 @@ from app.services import (
     balance_service,
     expense_service,
     group_service,
+    settle_up_service,
 )
 from app.services.group_service import (
     AlreadyMemberError,
@@ -133,3 +134,13 @@ def get_group_summary(group_id):
         return jsonify({"error": str(err)}), 404
 
     return jsonify(summary), 200
+
+
+@group_bp.route("/<int:group_id>/settle-up", methods=["GET"])
+def get_group_settle_up(group_id):
+    try:
+        plan = settle_up_service.get_settle_up_plan(group_id)
+    except GroupNotFoundError as err:
+        return jsonify({"error": str(err)}), 404
+
+    return jsonify(plan), 200

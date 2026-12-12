@@ -80,3 +80,19 @@ def get_category_summary_by_group(group_id):
         }
         for row in rows
     ]
+
+
+def get_pairwise_debts_by_group(group_id):
+    return (
+        db.session.query(
+            Expense.paid_by,
+            ExpenseSplit.user_id,
+            ExpenseSplit.share_paise,
+        )
+        .join(Expense, ExpenseSplit.expense_id == Expense.id)
+        .filter(
+            Expense.group_id == group_id,
+            ExpenseSplit.user_id != Expense.paid_by,
+        )
+        .all()
+    )
