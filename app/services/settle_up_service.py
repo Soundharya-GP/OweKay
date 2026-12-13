@@ -1,10 +1,15 @@
 from collections import defaultdict
 
 from app.repositories import expense_repository, settlement_repository
-from app.services import balance_service
+from app.services import balance_service, group_service
 from app.services.group_service import GroupNotFoundError
 from app.services.settle_up import simplify
 from app.utils.money import paise_to_rupees
+from app.utils.upi import (
+    build_upi_link,
+    build_whatsapp_link,
+    make_qr_png_base64,
+)
 
 
 def _apply_pair_debt(pair_net, payer_id, debtor_id, amount_paise):
@@ -35,6 +40,7 @@ def _count_naive_payments(group_id):
 
 
 def get_settle_up_plan(group_id):
+    group = group_service.get_group(group_id)
     balance_data = balance_service.get_group_balances(group_id)
 
     balances = {}
@@ -44,20 +50,49 @@ def get_settle_up_plan(group_id):
         balances[user_id] = entry["net_paise"]
         names[user_id] = entry["name"]
 
+    upi_ids = {member.user_id: member.user.upi_id for member in group.members}
+    note = f"SettleUp-{group.name}"
+
     raw_payments = simplify(balances)
     before_count = _count_naive_payments(group_id)
 
-    payments = [
-        {
-            "from_user_id": payment["from"],
-            "from_name": names[payment["from"]],
-            "to_user_id": payment["to"],
-            "to_name": names[payment["to"]],
-            "amount_paise": payment["amount_paise"],
-            "amount_rupees": paise_to_rupees(payment["amount_paise"]),
-        }
-        for payment in raw_payments
-    ]
+    payments = []
+    for payment in raw_payments:
+        from_user_id = payment["from"]
+        to_user_id = payment["to"]
+        amount_paise = payment["amount_paise"]
+        amount_rupees = paise_to_rupees(amount_paise)
+
+        receiver_upi_id = upi_ids.get(to_user_id)
+        if not receiver_upi_id:
+            upi_missing = True
+            upi_link = None
+            qr_png_base64 = None
+        else:
+            upi_missing = False
+            upi_link = build_upi_link(
+                receiver_upi_id, names[to_user_id], amount_paise, note
+            )
+            qr_png_base64 = make_qr_png_base64(upi_link)
+
+        whatsapp_link = build_whatsapp_link(
+            names[from_user_id], amount_rupees, group.name, upi_link
+        )
+
+        payments.append(
+            {
+                "from_user_id": from_user_id,
+                "from_name": names[from_user_id],
+                "to_user_id": to_user_id,
+                "to_name": names[to_user_id],
+                "amount_paise": amount_paise,
+                "amount_rupees": amount_rupees,
+                "upi_missing": upi_missing,
+                "upi_link": upi_link,
+                "qr_png_base64": qr_png_base64,
+                "whatsapp_link": whatsapp_link,
+            }
+        )
 
     return {
         "group_id": group_id,

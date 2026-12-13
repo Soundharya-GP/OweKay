@@ -1,7 +1,11 @@
+import re
+
 from werkzeug.security import generate_password_hash
 
 from app.models.user import User
 from app.repositories import user_repository
+
+UPI_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]+@[A-Za-z]+$")
 
 
 class EmailAlreadyExistsError(Exception):
@@ -40,3 +44,14 @@ def get_user(user_id):
 
 def get_all_users():
     return user_repository.find_all()
+
+
+def update_upi_id(user_id, upi_id):
+    if not isinstance(upi_id, str) or not UPI_ID_PATTERN.match(upi_id.strip()):
+        raise ValueError(
+            "Invalid upi_id format. Expected name@handle (e.g. asha@okaxis)"
+        )
+
+    user = get_user(user_id)
+    user.upi_id = upi_id.strip()
+    return user_repository.save(user)

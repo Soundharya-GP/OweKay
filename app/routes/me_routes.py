@@ -3,6 +3,7 @@ from flask_jwt_extended import jwt_required
 
 from app.services import group_service, user_service
 from app.utils.auth import get_current_user_id
+from app.utils.errors import BadRequestError, get_json_body
 
 me_bp = Blueprint("me", __name__, url_prefix="/api/me")
 
@@ -18,6 +19,29 @@ def get_me():
                 "id": user.id,
                 "name": user.name,
                 "email": user.email,
+                "upi_id": user.upi_id,
+            }
+        ),
+        200,
+    )
+
+
+@me_bp.route("", methods=["PATCH"])
+@jwt_required()
+def update_me():
+    data = get_json_body()
+    if "upi_id" not in data:
+        raise BadRequestError("upi_id is required")
+
+    user_id = get_current_user_id()
+    user = user_service.update_upi_id(user_id, data.get("upi_id"))
+    return (
+        jsonify(
+            {
+                "id": user.id,
+                "name": user.name,
+                "email": user.email,
+                "upi_id": user.upi_id,
             }
         ),
         200,
