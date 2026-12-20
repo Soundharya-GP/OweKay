@@ -39,3 +39,17 @@ class Config:
             "JWT_SECRET_KEY is missing. Please set JWT_SECRET_KEY in your .env file."
         )
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
+
+    SECRET_KEY = os.getenv("SECRET_KEY")
+    if not SECRET_KEY:
+        raise RuntimeError(
+            "SECRET_KEY is missing. Please set SECRET_KEY in your .env file."
+        )
+
+    _raw_base_url = os.getenv("PUBLIC_BASE_URL")
+    if not _raw_base_url or not _raw_base_url.strip():
+        raise RuntimeError(
+            "PUBLIC_BASE_URL is missing. Please set PUBLIC_BASE_URL in your .env file."
+        )
+    PUBLIC_BASE_URL = _raw_base_url.strip().rstrip("/")
+    PAY_LINK_MAX_AGE = 7 * 24 * 60 * 60

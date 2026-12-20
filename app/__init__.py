@@ -8,6 +8,7 @@ from app.routes.expense_routes import expense_bp
 from app.routes.group_routes import group_bp
 from app.routes.health import health_bp
 from app.routes.me_routes import me_bp
+from app.routes.pay_routes import pay_bp
 from app.routes.user_routes import user_bp
 from app.utils.errors import register_error_handlers
 
@@ -39,6 +40,7 @@ def create_app():
     app.register_blueprint(user_bp)
     app.register_blueprint(group_bp)
     app.register_blueprint(expense_bp)
+    app.register_blueprint(pay_bp)
 
     swagger_template = {
         "swagger": "2.0",

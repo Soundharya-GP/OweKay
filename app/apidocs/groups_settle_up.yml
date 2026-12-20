@@ -61,6 +61,9 @@ responses:
               whatsapp_link:
                 type: string
                 example: https://wa.me/?text=Hi%20Ravi...
+              pay_url:
+                type: string
+                example: https://settleup.example.com/pay/eyJ0b191c2VyX2lkIjoxfQ.example.sig
   401:
     description: Missing, invalid, or expired token
     schema:

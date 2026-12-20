@@ -1,4 +1,4 @@
-from flask import jsonify, request
+from flask import jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from app.extensions import db, jwt
@@ -88,6 +88,15 @@ def register_error_handlers(app):
     def handle_unexpected_exception(err):
         db.session.rollback()
         app.logger.exception("Unhandled exception: %s", err)
+        if request.path.startswith("/pay"):
+            return (
+                render_template(
+                    "pay_error.html",
+                    title="Payment link unavailable",
+                    message="Something went wrong while loading this payment link.",
+                ),
+                400,
+            )
         return error_response("Internal server error", 500)
 
     @jwt.unauthorized_loader

@@ -1,10 +1,13 @@
 from collections import defaultdict
 
+from flask import current_app
+
 from app.repositories import expense_repository, settlement_repository
 from app.services import balance_service, group_service
 from app.services.group_service import GroupNotFoundError
 from app.services.settle_up import simplify
 from app.utils.money import paise_to_rupees
+from app.utils.pay_token import make_pay_token
 from app.utils.upi import (
     build_upi_link,
     build_whatsapp_link,
@@ -78,6 +81,16 @@ def get_settle_up_plan(group_id):
         whatsapp_link = build_whatsapp_link(
             names[from_user_id], amount_rupees, group.name, upi_link
         )
+        token = make_pay_token(
+            {
+                "to_user_id": to_user_id,
+                "amount_paise": amount_paise,
+                "group_id": group_id,
+                "from_user_id": from_user_id,
+            },
+            secret=current_app.config["SECRET_KEY"],
+        )
+        pay_url = f"{current_app.config['PUBLIC_BASE_URL']}/pay/{token}"
 
         payments.append(
             {
@@ -91,6 +104,7 @@ def get_settle_up_plan(group_id):
                 "upi_link": upi_link,
                 "qr_png_base64": qr_png_base64,
                 "whatsapp_link": whatsapp_link,
+                "pay_url": pay_url,
             }
         )
 
