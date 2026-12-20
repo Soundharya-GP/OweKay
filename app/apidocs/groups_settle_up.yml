@@ -1,0 +1,75 @@
+tags:
+  - Settle-up
+summary: Get simplified settle-up payments with UPI links, QR codes, and WhatsApp nudges (read-only)
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+responses:
+  200:
+    description: Simplified settle-up plan
+    schema:
+      type: object
+      properties:
+        group_id:
+          type: integer
+          example: 2
+        before_count:
+          type: integer
+          example: 3
+        after_count:
+          type: integer
+          example: 2
+        payments:
+          type: array
+          items:
+            type: object
+            properties:
+              from_user_id:
+                type: integer
+                example: 3
+              from_name:
+                type: string
+                example: Ravi
+              to_user_id:
+                type: integer
+                example: 1
+              to_name:
+                type: string
+                example: Asha
+              amount_paise:
+                type: integer
+                example: 4670
+              amount_rupees:
+                type: string
+                example: "46.70"
+              upi_missing:
+                type: boolean
+                example: false
+              upi_link:
+                type: string
+                nullable: true
+                example: upi://pay?pa=user4test@okaxis&pn=Asha&am=46.70&cu=INR&tn=SettleUp-Goa%20Trip
+              qr_png_base64:
+                type: string
+                nullable: true
+                example: iVBORw0KGgoAAAANSUhEUgAA...
+              whatsapp_link:
+                type: string
+                example: https://wa.me/?text=Hi%20Ravi...
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Authenticated user is not a member of this group
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group not found
+    schema:
+      $ref: "#/definitions/Error"

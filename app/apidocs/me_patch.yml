@@ -1,0 +1,47 @@
+tags:
+  - Me
+summary: Update the authenticated user's UPI ID
+security:
+  - Bearer: []
+parameters:
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - upi_id
+      properties:
+        upi_id:
+          type: string
+          example: user4test@okaxis
+responses:
+  200:
+    description: Updated profile
+    schema:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Asha
+        email:
+          type: string
+          example: asha@example.com
+        upi_id:
+          type: string
+          example: user4test@okaxis
+  400:
+    description: Missing or invalid upi_id format
+    schema:
+      $ref: "#/definitions/Error"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: User not found
+    schema:
+      $ref: "#/definitions/Error"

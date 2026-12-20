@@ -1,3 +1,4 @@
+from flasgger import swag_from
 from flask import Blueprint, jsonify
 
 from app.services import expense_service
@@ -9,6 +10,7 @@ expense_bp = Blueprint("expenses", __name__, url_prefix="/api/groups")
 
 @expense_bp.route("/<int:group_id>/expenses", methods=["POST"])
 @require_group_member
+@swag_from("../apidocs/expenses_add.yml")
 def add_expense(group_id):
     data = get_json_body()
 
@@ -48,6 +50,7 @@ def add_expense(group_id):
 
 @expense_bp.route("/<int:group_id>/expenses", methods=["GET"])
 @require_group_member
+@swag_from("../apidocs/expenses_list.yml")
 def list_group_expenses(group_id):
     expenses = expense_service.get_group_expenses(group_id)
     return jsonify([expense.to_dict() for expense in expenses]), 200

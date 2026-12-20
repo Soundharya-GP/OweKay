@@ -1,3 +1,4 @@
+from flasgger import swag_from
 from flask import Blueprint, jsonify
 
 from app.services import auth_service
@@ -7,6 +8,7 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 
 @auth_bp.route("/login", methods=["POST"])
+@swag_from("../apidocs/auth_login.yml")
 def login():
     data = get_json_body()
 

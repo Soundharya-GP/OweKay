@@ -68,6 +68,9 @@ def register_error_handlers(app):
 
     @app.errorhandler(HTTPException)
     def handle_http_exception(err):
+        if not request.path.startswith("/api/"):
+            return err
+
         code = err.code or 500
         if code == 400:
             message = "Bad request"

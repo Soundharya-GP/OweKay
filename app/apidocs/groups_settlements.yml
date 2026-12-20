@@ -1,0 +1,124 @@
+tags:
+  - Settlements
+summary: Record a real settlement payment from the authenticated user (idempotent)
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+  - in: header
+    name: Idempotency-Key
+    type: string
+    required: true
+    description: Unique key (max 64 chars) to safely retry without duplicating the settlement
+    example: goa-settle-3-to-1-001
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - to_user_id
+        - amount_paise
+      properties:
+        to_user_id:
+          type: integer
+          example: 1
+        amount_paise:
+          type: integer
+          description: Amount in paise (e.g. 4670 = ₹46.70)
+          example: 4670
+responses:
+  200:
+    description: Idempotent replay — same Idempotency-Key and matching request body; returns existing settlement without creating a duplicate
+    schema:
+      type: object
+      properties:
+        created:
+          type: boolean
+          example: false
+        settlement:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 4
+            group_id:
+              type: integer
+              example: 2
+            from_user_id:
+              type: integer
+              example: 3
+            to_user_id:
+              type: integer
+              example: 1
+            amount_paise:
+              type: integer
+              example: 4670
+            amount_rupees:
+              type: string
+              example: "46.70"
+            idempotency_key:
+              type: string
+              example: goa-settle-3-to-1-001
+            created_at:
+              type: string
+              example: "2026-12-12T18:26:00+00:00"
+  201:
+    description: New settlement created
+    schema:
+      type: object
+      properties:
+        created:
+          type: boolean
+          example: true
+        settlement:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 4
+            group_id:
+              type: integer
+              example: 2
+            from_user_id:
+              type: integer
+              example: 3
+            to_user_id:
+              type: integer
+              example: 1
+            amount_paise:
+              type: integer
+              example: 4670
+            amount_rupees:
+              type: string
+              example: "46.70"
+            idempotency_key:
+              type: string
+              example: goa-settle-3-to-1-001
+            created_at:
+              type: string
+              example: "2026-12-12T18:26:00+00:00"
+  400:
+    description: Missing Idempotency-Key, invalid amount, from == to, mismatched from_user_id, or non-member
+    schema:
+      $ref: "#/definitions/Error"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Authenticated user is not a member of this group
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group not found
+    schema:
+      $ref: "#/definitions/Error"
+  409:
+    description: Idempotency-Key already used with a different request body
+    schema:
+      $ref: "#/definitions/Error"

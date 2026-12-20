@@ -1,3 +1,4 @@
+from flasgger import swag_from
 from flask import Blueprint, jsonify
 from flask_jwt_extended import jwt_required
 
@@ -8,6 +9,7 @@ user_bp = Blueprint("users", __name__, url_prefix="/api/users")
 
 
 @user_bp.route("/register", methods=["POST"])
+@swag_from("../apidocs/users_register.yml")
 def register():
     data = get_json_body()
 
@@ -33,6 +35,7 @@ def register():
 
 @user_bp.route("", methods=["GET"])
 @jwt_required()
+@swag_from("../apidocs/users_list.yml")
 def list_users():
     users = user_service.get_all_users()
     return jsonify([user.to_dict() for user in users]), 200
@@ -40,6 +43,7 @@ def list_users():
 
 @user_bp.route("/<int:user_id>", methods=["GET"])
 @jwt_required()
+@swag_from("../apidocs/users_get.yml")
 def get_user(user_id):
     user = user_service.get_user(user_id)
     return jsonify(user.to_dict()), 200

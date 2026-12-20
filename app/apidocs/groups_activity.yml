@@ -1,0 +1,62 @@
+tags:
+  - Balances & Summary
+summary: Get recent activity feed for a group (newest first)
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+  - in: query
+    name: limit
+    type: integer
+    required: false
+    description: Number of activities to return (1-100, default 20)
+    example: 20
+responses:
+  200:
+    description: Group activity feed
+    schema:
+      type: object
+      properties:
+        group_id:
+          type: integer
+          example: 2
+        activities:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 15
+              user_id:
+                type: integer
+                example: 1
+              user_name:
+                type: string
+                example: Asha
+              message:
+                type: string
+                example: Asha added Goa Trip Dinner ₹120.00
+              created_at:
+                type: string
+                example: "2026-12-03T14:38:00+00:00"
+  400:
+    description: Invalid limit parameter
+    schema:
+      $ref: "#/definitions/Error"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Authenticated user is not a member of this group
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group not found
+    schema:
+      $ref: "#/definitions/Error"

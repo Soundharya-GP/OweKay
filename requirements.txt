@@ -6,3 +6,4 @@ python-dotenv
 pytest
 flask-jwt-extended
 qrcode[pil]
+flasgger

@@ -1,0 +1,29 @@
+tags:
+  - Users
+summary: List all registered users
+security:
+  - Bearer: []
+responses:
+  200:
+    description: List of users
+    schema:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: integer
+            example: 1
+          name:
+            type: string
+            example: Asha
+          email:
+            type: string
+            example: asha@example.com
+          created_at:
+            type: string
+            example: "2026-12-01T14:30:00+00:00"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"

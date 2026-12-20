@@ -1,0 +1,58 @@
+tags:
+  - Balances & Summary
+summary: Get net balances for every member in a group
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+responses:
+  200:
+    description: Group member balances
+    schema:
+      type: object
+      properties:
+        group_id:
+          type: integer
+          example: 2
+        total_net_paise:
+          type: integer
+          example: 0
+        balances:
+          type: array
+          items:
+            type: object
+            properties:
+              user_id:
+                type: integer
+                example: 1
+              name:
+                type: string
+                example: Asha
+              paid_paise:
+                type: integer
+                example: 12000
+              owed_paise:
+                type: integer
+                example: 4000
+              net_paise:
+                type: integer
+                example: 8000
+              net_rupees:
+                type: string
+                example: "80.00"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Authenticated user is not a member of this group
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group not found
+    schema:
+      $ref: "#/definitions/Error"

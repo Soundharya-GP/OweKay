@@ -1,0 +1,31 @@
+tags:
+  - Me
+summary: Get the authenticated user's profile
+security:
+  - Bearer: []
+responses:
+  200:
+    description: Current user's profile
+    schema:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Asha
+        email:
+          type: string
+          example: asha@example.com
+        upi_id:
+          type: string
+          example: user1test@okaxis
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: User not found
+    schema:
+      $ref: "#/definitions/Error"

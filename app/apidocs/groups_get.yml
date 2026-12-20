@@ -1,0 +1,55 @@
+tags:
+  - Groups
+summary: Get group details and member list
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+responses:
+  200:
+    description: Group details
+    schema:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        name:
+          type: string
+          example: Goa Trip
+        created_by:
+          type: integer
+          example: 1
+        created_at:
+          type: string
+          example: "2026-12-01T19:30:00+00:00"
+        members:
+          type: array
+          items:
+            type: object
+            properties:
+              user_id:
+                type: integer
+                example: 1
+              name:
+                type: string
+                example: Asha
+              joined_at:
+                type: string
+                example: "2026-12-01T19:30:00+00:00"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Authenticated user is not a member of this group
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group not found
+    schema:
+      $ref: "#/definitions/Error"

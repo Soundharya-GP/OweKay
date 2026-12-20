@@ -1,3 +1,4 @@
+from flasgger import Swagger
 from flask import Flask
 
 from app.config import Config
@@ -38,5 +39,32 @@ def create_app():
     app.register_blueprint(user_bp)
     app.register_blueprint(group_bp)
     app.register_blueprint(expense_bp)
+
+    swagger_template = {
+        "swagger": "2.0",
+        "info": {
+            "title": "SettleUp API",
+            "description": "Splitwise-style expense sharing, balances, UPI settle-up links, and settlements backend.",
+            "version": "1.0",
+        },
+        "securityDefinitions": {
+            "Bearer": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "Authorization",
+                "description": "Type: Bearer <your token>",
+            }
+        },
+        "definitions": {
+            "Error": {
+                "type": "object",
+                "properties": {
+                    "error": {"type": "string", "example": "Invalid request"},
+                    "code": {"type": "integer", "example": 400},
+                },
+            }
+        },
+    }
+    Swagger(app, template=swagger_template)
 
     return app

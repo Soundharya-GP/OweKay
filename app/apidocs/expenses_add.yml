@@ -1,0 +1,116 @@
+tags:
+  - Expenses
+summary: Add an expense to a group (equal, exact, or percentage split)
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - description
+        - amount_paise
+      properties:
+        paid_by:
+          type: integer
+          description: Optional; defaults to the authenticated user
+          example: 1
+        description:
+          type: string
+          example: Goa Trip Dinner
+        amount_paise:
+          type: integer
+          description: Amount in paise (e.g. 4000 = ₹40.00)
+          example: 12000
+        category:
+          type: string
+          example: food
+        split_type:
+          type: string
+          enum:
+            - equal
+            - exact
+            - percentage
+          example: equal
+        splits:
+          type: array
+          description: Required for exact or percentage splits
+          items:
+            type: object
+            properties:
+              user_id:
+                type: integer
+                example: 1
+              share_paise:
+                type: integer
+                example: 4000
+              percent:
+                type: integer
+                example: 50
+responses:
+  201:
+    description: Expense and splits created
+    schema:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        group_id:
+          type: integer
+          example: 2
+        paid_by:
+          type: integer
+          example: 1
+        description:
+          type: string
+          example: Goa Trip Dinner
+        amount_paise:
+          type: integer
+          example: 12000
+        category:
+          type: string
+          example: food
+        split_type:
+          type: string
+          example: equal
+        created_at:
+          type: string
+          example: "2026-12-03T14:38:00+00:00"
+        splits:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 21
+              user_id:
+                type: integer
+                example: 1
+              share_paise:
+                type: integer
+                example: 4000
+  400:
+    description: Invalid amount, payer not a member, or invalid split
+    schema:
+      $ref: "#/definitions/Error"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Authenticated user is not a member of this group
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group not found
+    schema:
+      $ref: "#/definitions/Error"

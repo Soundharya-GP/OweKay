@@ -1,0 +1,54 @@
+tags:
+  - Auth
+summary: Log in and obtain a Bearer JWT token (valid for 1 hour)
+parameters:
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          example: asha@example.com
+        password:
+          type: string
+          example: example_password_123
+responses:
+  200:
+    description: Login successful
+    schema:
+      type: object
+      properties:
+        access_token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example_payload.example_sig
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
+          example: 3600
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: Asha
+            email:
+              type: string
+              example: asha@example.com
+  400:
+    description: Missing or invalid JSON body / fields
+    schema:
+      $ref: "#/definitions/Error"
+  401:
+    description: Invalid email or password
+    schema:
+      $ref: "#/definitions/Error"

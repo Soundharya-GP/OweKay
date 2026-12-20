@@ -1,0 +1,58 @@
+tags:
+  - Balances & Summary
+summary: Get spending summary grouped by category for a group
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+responses:
+  200:
+    description: Category spending summary
+    schema:
+      type: object
+      properties:
+        group_id:
+          type: integer
+          example: 2
+        total_paise:
+          type: integer
+          example: 16000
+        total_rupees:
+          type: string
+          example: "160.00"
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              category:
+                type: string
+                example: food
+              total_paise:
+                type: integer
+                example: 12000
+              total_rupees:
+                type: string
+                example: "120.00"
+              expense_count:
+                type: integer
+                example: 2
+              percent:
+                type: integer
+                example: 75
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Authenticated user is not a member of this group
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group not found
+    schema:
+      $ref: "#/definitions/Error"

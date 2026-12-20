@@ -1,0 +1,61 @@
+tags:
+  - Groups
+summary: Create a new group (authenticated user becomes creator and first member)
+security:
+  - Bearer: []
+parameters:
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: Goa Trip
+responses:
+  201:
+    description: Group created
+    schema:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        name:
+          type: string
+          example: Goa Trip
+        created_by:
+          type: integer
+          example: 1
+        created_at:
+          type: string
+          example: "2026-12-01T19:30:00+00:00"
+        members:
+          type: array
+          items:
+            type: object
+            properties:
+              user_id:
+                type: integer
+                example: 1
+              name:
+                type: string
+                example: Asha
+              joined_at:
+                type: string
+                example: "2026-12-01T19:30:00+00:00"
+  400:
+    description: Missing name or mismatched created_by
+    schema:
+      $ref: "#/definitions/Error"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Creator user not found
+    schema:
+      $ref: "#/definitions/Error"

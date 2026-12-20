@@ -1,3 +1,4 @@
+from flasgger import swag_from
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
@@ -17,6 +18,7 @@ group_bp = Blueprint("groups", __name__, url_prefix="/api/groups")
 
 @group_bp.route("", methods=["POST"])
 @jwt_required()
+@swag_from("../apidocs/groups_create.yml")
 def create_group():
     data = get_json_body()
     current_user_id = get_current_user_id()
@@ -42,6 +44,7 @@ def create_group():
 
 @group_bp.route("/<int:group_id>", methods=["GET"])
 @require_group_member
+@swag_from("../apidocs/groups_get.yml")
 def get_group(group_id):
     group = group_service.get_group(group_id)
     return jsonify(group.to_dict()), 200
@@ -49,6 +52,7 @@ def get_group(group_id):
 
 @group_bp.route("/<int:group_id>/members", methods=["POST"])
 @require_group_member
+@swag_from("../apidocs/groups_add_member.yml")
 def add_member(group_id):
     data = get_json_body()
     user_id = data.get("user_id")
@@ -74,6 +78,7 @@ def add_member(group_id):
 
 @group_bp.route("/<int:group_id>/balances", methods=["GET"])
 @require_group_member
+@swag_from("../apidocs/groups_balances.yml")
 def get_group_balances(group_id):
     result = balance_service.get_group_balances(group_id)
     return jsonify(result), 200
@@ -81,6 +86,7 @@ def get_group_balances(group_id):
 
 @group_bp.route("/<int:group_id>/activity", methods=["GET"])
 @require_group_member
+@swag_from("../apidocs/groups_activity.yml")
 def get_group_activity(group_id):
     raw_limit = request.args.get("limit")
     if raw_limit is None:
@@ -107,6 +113,7 @@ def get_group_activity(group_id):
 
 @group_bp.route("/<int:group_id>/summary", methods=["GET"])
 @require_group_member
+@swag_from("../apidocs/groups_summary.yml")
 def get_group_summary(group_id):
     summary = expense_service.get_group_summary(group_id)
     return jsonify(summary), 200
@@ -114,6 +121,7 @@ def get_group_summary(group_id):
 
 @group_bp.route("/<int:group_id>/settle-up", methods=["GET"])
 @require_group_member
+@swag_from("../apidocs/groups_settle_up.yml")
 def get_group_settle_up(group_id):
     plan = settle_up_service.get_settle_up_plan(group_id)
     return jsonify(plan), 200
@@ -121,6 +129,7 @@ def get_group_settle_up(group_id):
 
 @group_bp.route("/<int:group_id>/settlements", methods=["POST"])
 @require_group_member
+@swag_from("../apidocs/groups_settlements.yml")
 def record_settlement(group_id):
     idempotency_key = request.headers.get("Idempotency-Key", "").strip()
     if not idempotency_key or len(idempotency_key) > 64:

@@ -1,0 +1,49 @@
+tags:
+  - Users
+summary: Register a new user account
+parameters:
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          example: Asha
+        email:
+          type: string
+          example: asha@example.com
+        password:
+          type: string
+          example: example_password_123
+responses:
+  201:
+    description: User registered
+    schema:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Asha
+        email:
+          type: string
+          example: asha@example.com
+        created_at:
+          type: string
+          example: "2026-12-01T14:30:00+00:00"
+  400:
+    description: Missing fields or weak password
+    schema:
+      $ref: "#/definitions/Error"
+  409:
+    description: Email already registered
+    schema:
+      $ref: "#/definitions/Error"

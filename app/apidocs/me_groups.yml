@@ -1,0 +1,29 @@
+tags:
+  - Me
+summary: List groups the authenticated user belongs to
+security:
+  - Bearer: []
+responses:
+  200:
+    description: List of groups for current user
+    schema:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: integer
+            example: 2
+          name:
+            type: string
+            example: Goa Trip
+          member_count:
+            type: integer
+            example: 3
+          created_at:
+            type: string
+            example: "2026-12-01T19:30:00+00:00"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"

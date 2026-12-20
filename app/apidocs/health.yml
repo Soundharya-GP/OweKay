@@ -1,0 +1,12 @@
+tags:
+  - Health
+summary: Health check endpoint
+responses:
+  200:
+    description: Service is healthy
+    schema:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok

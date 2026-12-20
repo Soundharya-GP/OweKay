@@ -1,0 +1,60 @@
+tags:
+  - Groups
+summary: Add a user to a group
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - user_id
+      properties:
+        user_id:
+          type: integer
+          example: 2
+responses:
+  201:
+    description: Member added to group
+    schema:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 5
+        group_id:
+          type: integer
+          example: 2
+        user_id:
+          type: integer
+          example: 2
+        joined_at:
+          type: string
+          example: "2026-12-01T19:35:00+00:00"
+  400:
+    description: Missing or invalid user_id
+    schema:
+      $ref: "#/definitions/Error"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Authenticated user is not a member of this group
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group or user not found
+    schema:
+      $ref: "#/definitions/Error"
+  409:
+    description: User is already a member of this group
+    schema:
+      $ref: "#/definitions/Error"
