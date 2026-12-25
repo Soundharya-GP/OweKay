@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>SettleUp — Payment Recorded</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">SettleUp</header>
+  <main class="container">
+    <section class="card">
+      <h1 class="card-title">{{ headline }}</h1>
+      <p class="error-message">{{ detail }}</p>
+      {% if utr_ref %}
+        <div class="upi-box" style="margin-top: 1rem;">
+          <span class="upi-label">UTR Reference</span>
+          <code class="upi-code">{{ utr_ref }}</code>
+        </div>
+      {% endif %}
+      <p class="notice" style="margin-top: 1rem;">
+        SettleUp never handles money. {{ receiver_name }} will confirm once they check their UPI app.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

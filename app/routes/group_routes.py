@@ -10,6 +10,7 @@ from app.services import (
     settle_up_service,
     settlement_service,
 )
+from app.services.settlement_states import CONFIRMED, REJECTED
 from app.utils.auth import get_current_user_id, require_group_member
 from app.utils.errors import BadRequestError, get_json_body
 
@@ -168,6 +169,7 @@ def record_settlement(group_id):
         to_user_id=to_user_id,
         amount_paise=amount_paise,
         idempotency_key=idempotency_key,
+        utr_ref=data.get("utr_ref"),
     )
 
     status_code = 201 if created else 200
@@ -175,3 +177,44 @@ def record_settlement(group_id):
         jsonify({"created": created, "settlement": settlement.to_dict()}),
         status_code,
     )
+
+
+@group_bp.route("/<int:group_id>/settlements", methods=["GET"])
+@require_group_member
+@swag_from("../apidocs/groups_settlements_list.yml")
+def list_settlements(group_id):
+    status = request.args.get("status")
+    settlements = settlement_service.list_settlements(group_id, status=status)
+    return jsonify([s.to_dict() for s in settlements]), 200
+
+
+@group_bp.route(
+    "/<int:group_id>/settlements/<int:settlement_id>/confirm",
+    methods=["POST"],
+)
+@require_group_member
+@swag_from("../apidocs/groups_settlements_confirm.yml")
+def confirm_settlement(group_id, settlement_id):
+    settlement = settlement_service.resolve_settlement(
+        group_id=group_id,
+        settlement_id=settlement_id,
+        actor_user_id=get_current_user_id(),
+        target_status=CONFIRMED,
+    )
+    return jsonify(settlement.to_dict()), 200
+
+
+@group_bp.route(
+    "/<int:group_id>/settlements/<int:settlement_id>/reject",
+    methods=["POST"],
+)
+@require_group_member
+@swag_from("../apidocs/groups_settlements_reject.yml")
+def reject_settlement(group_id, settlement_id):
+    settlement = settlement_service.resolve_settlement(
+        group_id=group_id,
+        settlement_id=settlement_id,
+        actor_user_id=get_current_user_id(),
+        target_status=REJECTED,
+    )
+    return jsonify(settlement.to_dict()), 200

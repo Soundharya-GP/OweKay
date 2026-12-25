@@ -64,6 +64,35 @@ responses:
               pay_url:
                 type: string
                 example: https://settleup.example.com/pay/eyJ0b191c2VyX2lkIjoxfQ.example.sig
+        pending_settlements:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 4
+              from_user_id:
+                type: integer
+                example: 3
+              from_name:
+                type: string
+                example: Ravi
+              to_user_id:
+                type: integer
+                example: 1
+              to_name:
+                type: string
+                example: Asha
+              amount_paise:
+                type: integer
+                example: 4670
+              amount_rupees:
+                type: string
+                example: "46.70"
+              created_at:
+                type: string
+                example: "2026-12-25T13:20:00+00:00"
   401:
     description: Missing, invalid, or expired token
     schema:

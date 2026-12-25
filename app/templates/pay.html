@@ -34,6 +34,19 @@
         </div>
       {% endif %}
 
+      <form class="paid-form" method="post" action="{{ url_for('pay.mark_paid', token=token) }}">
+        <label class="form-label" for="utr_ref">UTR / UPI reference (optional)</label>
+        <input
+          class="form-input"
+          id="utr_ref"
+          name="utr_ref"
+          type="text"
+          placeholder="e.g. UTR123456789"
+          maxlength="30"
+        >
+        <button class="paid-button" type="submit">I've paid</button>
+      </form>
+
       <p class="notice">
         Payment happens in your own UPI app. SettleUp never handles or holds money.
       </p>

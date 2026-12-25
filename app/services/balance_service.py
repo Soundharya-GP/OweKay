@@ -11,6 +11,10 @@ def get_group_balances(group_id):
     owed_by_user = expense_repository.get_total_owed_by_group(group_id)
     sent_by_user = settlement_repository.get_total_sent_by_group(group_id)
     received_by_user = settlement_repository.get_total_received_by_group(group_id)
+    pending_out_by_user = settlement_repository.get_pending_sent_by_group(group_id)
+    pending_in_by_user = settlement_repository.get_pending_received_by_group(
+        group_id
+    )
 
     ordered_members = sorted(group.members, key=lambda m: m.user_id)
 
@@ -34,6 +38,8 @@ def get_group_balances(group_id):
                 "owed_paise": owed_paise,
                 "net_paise": net_paise,
                 "net_rupees": paise_to_rupees(net_paise),
+                "pending_in_paise": pending_in_by_user.get(user_id, 0),
+                "pending_out_paise": pending_out_by_user.get(user_id, 0),
             }
         )
 

@@ -1,0 +1,26 @@
+tags:
+  - Pay page
+summary: Public form submission marking a signed payment link as paid (creates a PENDING settlement)
+consumes:
+  - application/x-www-form-urlencoded
+produces:
+  - text/html
+parameters:
+  - in: path
+    name: token
+    type: string
+    required: true
+    example: eyJ0b191c2VyX2lkIjoxLCJhbW91bnRfcGFpc2UiOjQ2NzB9.example.sig
+  - in: formData
+    name: utr_ref
+    type: string
+    required: false
+    description: Optional UPI/UTR reference (6-30 alphanumeric chars)
+    example: UTR123456789
+responses:
+  200:
+    description: HTML confirmation page showing PENDING (waiting for receiver) or existing CONFIRMED/REJECTED status
+  400:
+    description: HTML error page when token is invalid/expired or utr_ref format is invalid
+  404:
+    description: HTML error page when the receiver or group no longer exists

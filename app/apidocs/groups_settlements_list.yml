@@ -1,0 +1,79 @@
+tags:
+  - Settlements
+summary: List settlements in a group (newest first), optionally filtered by status
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+  - in: query
+    name: status
+    type: string
+    required: false
+    enum:
+      - PENDING
+      - CONFIRMED
+      - REJECTED
+    example: PENDING
+responses:
+  200:
+    description: List of settlements
+    schema:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: integer
+            example: 4
+          group_id:
+            type: integer
+            example: 2
+          from_user_id:
+            type: integer
+            example: 3
+          to_user_id:
+            type: integer
+            example: 1
+          amount_paise:
+            type: integer
+            example: 4670
+          amount_rupees:
+            type: string
+            example: "46.70"
+          idempotency_key:
+            type: string
+            example: goa-settle-3-to-1-001
+          status:
+            type: string
+            example: PENDING
+          utr_ref:
+            type: string
+            nullable: true
+            example: UTR123456789
+          resolved_at:
+            type: string
+            nullable: true
+            example: null
+          created_at:
+            type: string
+            example: "2026-12-12T18:26:00+00:00"
+  400:
+    description: Invalid status query parameter
+    schema:
+      $ref: "#/definitions/Error"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Authenticated user is not a member of this group
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group not found
+    schema:
+      $ref: "#/definitions/Error"

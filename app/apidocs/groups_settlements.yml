@@ -1,6 +1,6 @@
 tags:
   - Settlements
-summary: Record a real settlement payment from the authenticated user (idempotent)
+summary: Record a payment from the authenticated user as PENDING (idempotent)
 security:
   - Bearer: []
 parameters:
@@ -31,6 +31,10 @@ parameters:
           type: integer
           description: Amount in paise (e.g. 4670 = ₹46.70)
           example: 4670
+        utr_ref:
+          type: string
+          description: Optional UPI/UTR reference (6-30 alphanumeric chars)
+          example: UTR123456789
 responses:
   200:
     description: Idempotent replay — same Idempotency-Key and matching request body; returns existing settlement without creating a duplicate
@@ -64,11 +68,22 @@ responses:
             idempotency_key:
               type: string
               example: goa-settle-3-to-1-001
+            status:
+              type: string
+              example: PENDING
+            utr_ref:
+              type: string
+              nullable: true
+              example: UTR123456789
+            resolved_at:
+              type: string
+              nullable: true
+              example: null
             created_at:
               type: string
               example: "2026-12-12T18:26:00+00:00"
   201:
-    description: New settlement created
+    description: New PENDING settlement created
     schema:
       type: object
       properties:
@@ -99,11 +114,22 @@ responses:
             idempotency_key:
               type: string
               example: goa-settle-3-to-1-001
+            status:
+              type: string
+              example: PENDING
+            utr_ref:
+              type: string
+              nullable: true
+              example: UTR123456789
+            resolved_at:
+              type: string
+              nullable: true
+              example: null
             created_at:
               type: string
               example: "2026-12-12T18:26:00+00:00"
   400:
-    description: Missing Idempotency-Key, invalid amount, from == to, mismatched from_user_id, or non-member
+    description: Missing Idempotency-Key, invalid amount, invalid utr_ref, from == to, mismatched from_user_id, or non-member
     schema:
       $ref: "#/definitions/Error"
   401:

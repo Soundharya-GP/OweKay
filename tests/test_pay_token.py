@@ -23,13 +23,14 @@ def test_pay_token_round_trip():
     assert loaded == payload
 
 
-def test_pay_token_tampered_last_char():
+def test_pay_token_tampered_signature():
     token = make_pay_token(
         {"to_user_id": 1, "amount_paise": 1000, "group_id": 2, "from_user_id": 3},
         SECRET,
     )
-    replacement = "A" if token[-1] != "A" else "B"
-    tampered = token[:-1] + replacement
+    i = -5
+    replacement = "A" if token[i] != "A" else "B"
+    tampered = token[:i] + replacement + token[i+1:]
     with pytest.raises(PayLinkInvalidError):
         load_pay_token(tampered, SECRET, MAX_AGE)
 

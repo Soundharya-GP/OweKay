@@ -6,6 +6,7 @@ from app.repositories import expense_repository, settlement_repository
 from app.services import balance_service, group_service
 from app.services.group_service import GroupNotFoundError
 from app.services.settle_up import simplify
+from app.services.settlement_states import PENDING
 from app.utils.money import paise_to_rupees
 from app.utils.pay_token import make_pay_token
 from app.utils.upi import (
@@ -109,9 +110,25 @@ def get_settle_up_plan(group_id):
             }
         )
 
+    pending_rows = settlement_repository.find_by_group(group_id, status=PENDING)
+    pending_settlements = [
+        {
+            "id": s.id,
+            "from_user_id": s.from_user_id,
+            "from_name": names.get(s.from_user_id, s.from_user.name),
+            "to_user_id": s.to_user_id,
+            "to_name": names.get(s.to_user_id, s.to_user.name),
+            "amount_paise": s.amount_paise,
+            "amount_rupees": paise_to_rupees(s.amount_paise),
+            "created_at": s.created_at.isoformat() if s.created_at else None,
+        }
+        for s in pending_rows
+    ]
+
     return {
         "group_id": group_id,
         "before_count": before_count,
         "after_count": len(payments),
         "payments": payments,
+        "pending_settlements": pending_settlements,
     }

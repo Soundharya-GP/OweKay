@@ -1,0 +1,72 @@
+tags:
+  - Settlements
+summary: Confirm a PENDING settlement (only the receiver to_user can confirm)
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: group_id
+    type: integer
+    required: true
+    example: 2
+  - in: path
+    name: settlement_id
+    type: integer
+    required: true
+    example: 4
+responses:
+  200:
+    description: Settlement confirmed
+    schema:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 4
+        group_id:
+          type: integer
+          example: 2
+        from_user_id:
+          type: integer
+          example: 3
+        to_user_id:
+          type: integer
+          example: 1
+        amount_paise:
+          type: integer
+          example: 4670
+        amount_rupees:
+          type: string
+          example: "46.70"
+        idempotency_key:
+          type: string
+          example: goa-settle-3-to-1-001
+        status:
+          type: string
+          example: CONFIRMED
+        utr_ref:
+          type: string
+          nullable: true
+          example: UTR123456789
+        resolved_at:
+          type: string
+          example: "2026-12-25T13:30:00+00:00"
+        created_at:
+          type: string
+          example: "2026-12-12T18:26:00+00:00"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Not a group member, or caller is not the receiver (to_user)
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Group or settlement not found
+    schema:
+      $ref: "#/definitions/Error"
+  409:
+    description: Settlement is already CONFIRMED or REJECTED
+    schema:
+      $ref: "#/definitions/Error"

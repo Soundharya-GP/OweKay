@@ -13,6 +13,9 @@ from app.services.group_service import AlreadyMemberError, GroupNotFoundError
 from app.services.settlement_service import (
     IdempotencyConflictError,
     InvalidSettlementError,
+    InvalidStateTransitionError,
+    NotSettlementReceiverError,
+    SettlementNotFoundError,
 )
 from app.services.user_service import (
     EmailAlreadyExistsError,
@@ -51,11 +54,14 @@ EXCEPTION_STATUS_CODES = [
     (ValueError, 400),
     (InvalidCredentialsError, 401),
     (NotGroupMemberError, 403),
+    (NotSettlementReceiverError, 403),
     (GroupNotFoundError, 404),
     (UserNotFoundError, 404),
+    (SettlementNotFoundError, 404),
     (EmailAlreadyExistsError, 409),
     (AlreadyMemberError, 409),
     (IdempotencyConflictError, 409),
+    (InvalidStateTransitionError, 409),
 ]
 
 

@@ -19,9 +19,15 @@ class Settlement(db.Model):
     )
     amount_paise = db.Column(db.Integer, nullable=False)
     idempotency_key = db.Column(db.String(64), unique=True, nullable=False)
+    status = db.Column(db.String(10), nullable=False, default="PENDING")
+    utr_ref = db.Column(db.String(30), nullable=True)
+    resolved_at = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(
         db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
     )
+
+    from_user = db.relationship("User", foreign_keys=[from_user_id])
+    to_user = db.relationship("User", foreign_keys=[to_user_id])
 
     def to_dict(self):
         return {
@@ -32,6 +38,11 @@ class Settlement(db.Model):
             "amount_paise": self.amount_paise,
             "amount_rupees": paise_to_rupees(self.amount_paise),
             "idempotency_key": self.idempotency_key,
+            "status": self.status,
+            "utr_ref": self.utr_ref,
+            "resolved_at": (
+                self.resolved_at.isoformat() if self.resolved_at else None
+            ),
             "created_at": (
                 self.created_at.isoformat() if self.created_at else None
             ),
