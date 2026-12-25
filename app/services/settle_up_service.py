@@ -78,9 +78,6 @@ def get_settle_up_plan(group_id):
             )
             qr_png_base64 = make_qr_png_base64(upi_link)
 
-        whatsapp_link = build_whatsapp_link(
-            names[from_user_id], amount_rupees, group.name, upi_link
-        )
         token = make_pay_token(
             {
                 "to_user_id": to_user_id,
@@ -90,8 +87,12 @@ def get_settle_up_plan(group_id):
             },
             secret=current_app.config["SECRET_KEY"],
         )
-        pay_url = f"{current_app.config['PUBLIC_BASE_URL']}/pay/{token}"
 
+        pay_url = f"{current_app.config['PUBLIC_BASE_URL']}/pay/{token}"
+        whatsapp_link = build_whatsapp_link(
+            names[from_user_id], amount_rupees, group.name, pay_url, receiver_upi_id
+        )
+        
         payments.append(
             {
                 "from_user_id": from_user_id,

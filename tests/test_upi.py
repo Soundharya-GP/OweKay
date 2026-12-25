@@ -6,6 +6,8 @@ from app.utils.upi import (
     make_qr_png_base64,
 )
 
+PAY_URL = "https://example.com/pay/abc.def.ghi"
+UPI_ID = "user4test@okaxis"
 
 def test_build_upi_link_exact_string():
     link = build_upi_link("asha@okaxis", "Asha Sharma", 4670, "SettleUp-Goa Trip")
@@ -35,28 +37,47 @@ def test_make_qr_png_base64_is_png():
     assert isinstance(result, str)
     assert result.startswith("iVBORw0KGgo")
 
+def get_message(link):
+    # keep only the part after "text=", then decode it
+    encoded = link.split("?text=", 1)[1]
+    return unquote(encoded)
 
-def test_build_whatsapp_link_with_upi():
-    upi_link = "upi://pay?pa=asha@okaxis&pn=Asha&am=46.70&cu=INR&tn=SettleUp-Goa"
-    link = build_whatsapp_link("Ravi", "46.70", "Goa", upi_link)
 
+def test_whatsapp_link_prefix():
+    link = build_whatsapp_link("Arun", "10.00", "Goa Trip", PAY_URL, UPI_ID)
     assert link.startswith("https://wa.me/?text=")
-    encoded_text = link.split("?text=", 1)[1]
-    assert " " not in encoded_text
-    assert "&" not in encoded_text
-
-    decoded_text = unquote(encoded_text)
-    assert "46.70" in decoded_text
-    assert upi_link in decoded_text
 
 
-def test_build_whatsapp_link_without_upi():
-    link = build_whatsapp_link("Ravi", "46.70", "Goa", None)
+def test_whatsapp_link_is_encoded():
+    link = build_whatsapp_link("Arun", "10.00", "Goa Trip", PAY_URL, UPI_ID)
+    encoded = link.split("text=", 1)[1]
+    assert " " not in encoded
+    assert "&" not in encoded
+    assert "@" not in encoded
+    assert "?" not in encoded
 
-    assert link.startswith("https://wa.me/?text=")
-    encoded_text = link.split("?text=", 1)[1]
-    assert " " not in encoded_text
-    assert "&" not in encoded_text
+def test_whatsapp_message_has_pay_url_amount_group():
+    link = build_whatsapp_link("Arun", "10.00", "Goa Trip", PAY_URL, UPI_ID)
+    message = get_message(link)
+    assert PAY_URL in message
+    assert "10.00" in message
+    assert "Goa Trip" in message
 
-    decoded_text = unquote(encoded_text)
-    assert "46.70" in decoded_text
+
+def test_whatsapp_message_has_upi_id():
+    link = build_whatsapp_link("Arun", "10.00", "Goa Trip", PAY_URL, UPI_ID)
+    message = get_message(link)
+    assert UPI_ID in message
+
+
+def test_whatsapp_message_without_upi_id():
+    link = build_whatsapp_link("Arun", "10.00", "Goa Trip", PAY_URL, None)
+    message = get_message(link)
+    assert "UPI:" not in message        # the UPI label you used in upi.py, e.g. "UPI:"
+    assert PAY_URL in message
+
+
+def test_whatsapp_message_has_no_upi_scheme():
+    link = build_whatsapp_link("Arun", "10.00", "Goa Trip", PAY_URL, UPI_ID)
+    message = get_message(link)
+    assert "upi://" not in message       # the message must NOT contain the raw upi link start

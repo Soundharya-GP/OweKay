@@ -27,14 +27,13 @@ def make_qr_png_base64(text):
     return base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
-def build_whatsapp_link(debtor_name, amount_rupees, group_name, upi_link):
+def build_whatsapp_link(debtor_name, amount_rupees, group_name, pay_url, upi_id):
  
-    if upi_link is None:
-        # receiver has no UPI id -> message without a link
-        message = f"Hi {debtor_name}, you owe ₹{amount_rupees} for {group_name}. Pay via any UPI app"
-    else:
-        # message ending with the UPI link
-        message = f"Hi {debtor_name}, you owe ₹{amount_rupees} for {group_name}. Pay here: {upi_link}"
+    if upi_id is None:
+        # receiver has no UPI id 
+        message = f"Hi {debtor_name}, you owe ₹{amount_rupees} for {group_name}. Pay here: {pay_url}"
+    else:        
+        message = f"Hi {debtor_name}, you owe ₹{amount_rupees} for {group_name}. Pay here: {pay_url}\nUPI: {upi_id}"
 
     encoded = quote(message, safe="")
 
