@@ -105,7 +105,7 @@ def pay_page(token):
     amount_rupees = paise_to_rupees(amount_paise)
     upi_id = receiver.upi_id
     if upi_id:
-        note = f"SettleUp-{group.name}"
+        note = f"OweKay-{group.name}"
         upi_link = build_upi_link(upi_id, receiver.name, amount_paise, note)
         qr_png_base64 = make_qr_png_base64(upi_link)
     else:

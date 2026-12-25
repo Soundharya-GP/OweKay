@@ -55,7 +55,7 @@ def get_settle_up_plan(group_id):
         names[user_id] = entry["name"]
 
     upi_ids = {member.user_id: member.user.upi_id for member in group.members}
-    note = f"SettleUp-{group.name}"
+    note = f"OweKay-{group.name}"
 
     raw_payments = simplify(balances)
     before_count = _count_naive_payments(group_id)

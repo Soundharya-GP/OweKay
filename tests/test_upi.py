@@ -10,10 +10,10 @@ PAY_URL = "https://example.com/pay/abc.def.ghi"
 UPI_ID = "user4test@okaxis"
 
 def test_build_upi_link_exact_string():
-    link = build_upi_link("asha@okaxis", "Asha Sharma", 4670, "SettleUp-Goa Trip")
+    link = build_upi_link("asha@okaxis", "Asha Sharma", 4670, "OweKay-Goa Trip")
     assert (
         link
-        == "upi://pay?pa=asha@okaxis&pn=Asha%20Sharma&am=46.70&cu=INR&tn=SettleUp-Goa%20Trip"
+        == "upi://pay?pa=asha@okaxis&pn=Asha%20Sharma&am=46.70&cu=INR&tn=OweKay-Goa%20Trip"
     )
 
 

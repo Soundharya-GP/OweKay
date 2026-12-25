@@ -53,7 +53,7 @@ responses:
               upi_link:
                 type: string
                 nullable: true
-                example: upi://pay?pa=user4test@okaxis&pn=Asha&am=46.70&cu=INR&tn=SettleUp-Goa%20Trip
+                example: upi://pay?pa=user4test@okaxis&pn=Asha&am=46.70&cu=INR&tn=OweKay-Goa%20Trip
               qr_png_base64:
                 type: string
                 nullable: true

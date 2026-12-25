@@ -45,7 +45,7 @@ def create_app():
     swagger_template = {
         "swagger": "2.0",
         "info": {
-            "title": "SettleUp API",
+            "title": "OweKay API",
             "description": "Splitwise-style expense sharing, balances, UPI settle-up links, and settlements backend.",
             "version": "1.0",
         },
