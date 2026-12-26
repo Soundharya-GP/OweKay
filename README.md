@@ -34,12 +34,9 @@ Inspired by Splitwise / Settle Up.
 
 ## Screenshots
 
-| Swagger API Docs |
+| Swagger API Docs | Group Settle-Up Plan |
 | --- | --- |
-| ![Swagger UI](screenshots/swagger.png)<br>*Interactive OpenAPI docs at `/apidocs` with Bearer auth and Goa Trip examples.* | 
-
-| Group Settle-Up Plan |
-![Settle-Up Response](screenshots/settle-up.png)<br>*Simplified settle-up payments with `before_count`, `after_count`, UPI links, QR codes, and `pay_url`.* |
+| ![Swagger UI](screenshots/swagger.png)<br>*Interactive OpenAPI docs at `/apidocs` with Bearer auth and Goa Trip examples.* | ![Settle-Up Response](screenshots/settle-up.png)<br>*Simplified settle-up payments with `before_count`, `after_count`, UPI links, QR codes, and `pay_url`.* |
 
 | Public Signed Pay Page | Two-Sided Confirmation |
 | --- | --- |
