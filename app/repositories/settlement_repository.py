@@ -27,6 +27,21 @@ def find_by_batch_id(batch_id):
     )
 
 
+def find_pending_batches_for_user(user_id):
+    return (
+        Settlement.query.filter(
+            Settlement.batch_id.isnot(None),
+            Settlement.status == PENDING,
+            or_(
+                Settlement.from_user_id == user_id,
+                Settlement.to_user_id == user_id,
+            ),
+        )
+        .order_by(Settlement.created_at.desc(), Settlement.id.asc())
+        .all()
+    )
+
+
 def find_pending_between_users_in_groups(user_a_id, user_b_id, group_ids):
     if not group_ids:
         return []

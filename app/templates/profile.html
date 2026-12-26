@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}OweKay — Profile{% endblock %}
+
+{% block content %}
+<section class="card card--narrow card--left">
+  <h1 class="card-title">Your profile</h1>
+  <div class="stack-list" style="margin-bottom: 1.25rem;">
+    <div class="list-row">
+      <span class="notice">Name</span>
+      <strong>{{ user.name }}</strong>
+    </div>
+    <div class="list-row">
+      <span class="notice">Email</span>
+      <strong>{{ user.email }}</strong>
+    </div>
+  </div>
+
+  <form class="ui-form" method="post" action="{{ url_for('web.profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label" for="upi_id">UPI ID</label>
+    <input
+      class="form-input"
+      id="upi_id"
+      name="upi_id"
+      type="text"
+      value="{{ user.upi_id or '' }}"
+      placeholder="e.g. user4test@okaxis"
+      required
+      maxlength="100"
+    >
+    <button class="pay-button" type="submit">Save UPI ID</button>
+  </form>
+</section>
+{% endblock %}

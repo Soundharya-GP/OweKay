@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}OweKay — {{ group.name }}{% endblock %}
+
+{% block content %}
+<section class="card card--left">
+  <div class="group-header">
+    <div>
+      <h1 class="card-title card-title--tight">{{ group.name }}</h1>
+      <p class="notice">
+        Members: {% for m in members %}{{ m.user.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+      </p>
+    </div>
+    <a class="accent-button button-link" href="{{ url_for('web.group_settle_up', group_id=group.id) }}">Settle up</a>
+  </div>
+
+  <form class="inline-row-form" method="post" action="{{ url_for('web.add_member_web', group_id=group.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input
+      class="form-input form-input--inline"
+      name="email"
+      type="email"
+      placeholder="Add member by email"
+      required
+    >
+    <button class="secondary-button" type="submit">Add member</button>
+  </form>
+</section>
+
+<section class="card card--left">
+  <h2 class="section-title">Balances</h2>
+  <div class="stack-list">
+    {% for b in balances %}
+      <div class="list-row">
+        <div>
+          <strong>{{ b.name }}</strong>
+          {% if b.pending_in_paise > 0 %}
+            <div class="pending-note">{{ b.pending_in_paise | inr }} incoming awaiting confirmation</div>
+          {% endif %}
+          {% if b.pending_out_paise > 0 %}
+            <div class="pending-note">{{ b.pending_out_paise | inr }} sent awaiting confirmation</div>
+          {% endif %}
+        </div>
+        <div>
+          {% if b.net_paise > 0 %}
+            <span class="amount-positive">{{ b.net_paise | inr }}</span>
+          {% elif b.net_paise < 0 %}
+            <span class="amount-negative">{{ b.net_paise | inr }}</span>
+          {% else %}
+            <span class="amount-even">{{ b.net_paise | inr }}</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if pending_settlements %}
+<section class="card card--left">
+  <h2 class="section-title">Pending settlements</h2>
+  <div class="stack-list">
+    {% for s in pending_settlements %}
+      <div class="list-row list-row--wrap">
+        <div>
+          <strong>{{ s.from_name }} → {{ s.to_name }}</strong>: {{ s.amount_paise | inr }}
+          {% if s.utr_ref %}
+            <div class="pending-note">UTR: {{ s.utr_ref }}</div>
+          {% endif %}
+          {% if s.batch_id %}
+            <div class="pending-note">
+              Part of a cross-group settlement — confirm it on the
+              <a class="text-link" href="{{ url_for('web.settle_up_all_page') }}">Settle all page</a>.
+            </div>
+          {% elif s.from_user_id == me_id %}
+            <div class="pending-note">Waiting for {{ s.to_name }} to confirm</div>
+          {% endif %}
+        </div>
+        {% if not s.batch_id and s.to_user_id == me_id %}
+          <div class="action-row">
+            <form method="post" action="{{ url_for('web.confirm_settlement_web', group_id=group.id, settlement_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ url_for('web.group_detail', group_id=group.id) }}">
+              <button class="confirm-button" type="submit">Confirm</button>
+            </form>
+            <form method="post" action="{{ url_for('web.reject_settlement_web', group_id=group.id, settlement_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ url_for('web.group_detail', group_id=group.id) }}">
+              <button class="reject-button" type="submit">Reject</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="card card--left">
+  <h2 class="section-title">Add expense</h2>
+  <form class="ui-form" method="post" action="{{ url_for('web.add_expense_web', group_id=group.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-grid">
+      <div>
+        <label class="form-label" for="description">Description</label>
+        <input class="form-input" id="description" name="description" type="text" placeholder="e.g. Dinner" required maxlength="255">
+      </div>
+      <div>
+        <label class="form-label" for="amount">Amount (₹)</label>
+        <input class="form-input" id="amount" name="amount" type="text" placeholder="e.g. 120.50" required inputmode="decimal">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label class="form-label" for="paid_by">Paid by</label>
+        <select class="form-input" id="paid_by" name="paid_by">
+          {% for m in members %}
+            <option value="{{ m.user_id }}" {% if m.user_id == me_id %}selected{% endif %}>{{ m.user.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="category">Category</label>
+        <select class="form-input" id="category" name="category">
+          {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat | capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="split_type">Split type</label>
+        <select class="form-input" id="split_type" name="split_type">
+          <option value="equal">Equal</option>
+          <option value="exact">Exact (₹)</option>
+          <option value="percentage">Percentage (%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="splits-box">
+      <p class="notice" style="margin-bottom: 0.6rem;">
+        Optional per-member values (used only for <strong>Exact ₹</strong> or <strong>Percentage %</strong> splits):
+      </p>
+      <div class="form-grid">
+        {% for m in members %}
+          <div>
+            <label class="form-label" for="split_{{ m.user_id }}">{{ m.user.name }}</label>
+            <input class="form-input" id="split_{{ m.user_id }}" name="split_{{ m.user_id }}" type="text" placeholder="e.g. 40.00 or 50">
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button class="pay-button" type="submit">Add expense</button>
+  </form>
+</section>
+
+<section class="card card--left">
+  <h2 class="section-title">Expenses</h2>
+  {% if expenses %}
+    <div class="stack-list">
+      {% for e in expenses %}
+        <div class="list-row">
+          <div>
+            <strong>{{ e.description }}</strong>
+            <div class="pending-note">
+              Paid by {{ member_names.get(e.paid_by, 'Member') }} · {{ e.category | capitalize }} · {{ e.split_type | capitalize }}
+            </div>
+          </div>
+          <div class="expense-amount">{{ e.amount_paise | inr }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="notice">No expenses yet.</p>
+  {% endif %}
+</section>
+
+<section class="card card--left">
+  <h2 class="section-title">Spending by category</h2>
+  {% if summary.categories %}
+    <div class="stack-list">
+      {% for cat in summary.categories %}
+        <div class="cat-row">
+          <div class="cat-row__top">
+            <strong>{{ cat.category | capitalize }}</strong>
+            <span>{{ cat.total_paise | inr }} ({{ cat.percent }}%)</span>
+          </div>
+          <div class="cat-bar-track">
+            <div class="cat-bar-fill" style="width: {{ cat.percent }}%;"></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="notice">No spending data yet.</p>
+  {% endif %}
+</section>
+
+<section class="card card--left">
+  <h2 class="section-title">Recent activity</h2>
+  {% if activities %}
+    <div class="stack-list">
+      {% for a in activities %}
+        <div class="activity-row">{{ a.message }}</div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="notice">No activity yet.</p>
+  {% endif %}
+</section>
+
+<p>
+  <a class="text-link" href="{{ url_for('web.dashboard') }}">← Back to dashboard</a>
+</p>
+{% endblock %}

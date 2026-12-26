@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}OweKay — Settle all groups{% endblock %}
+
+{% block content %}
+<section class="card card--left">
+  <h1 class="card-title card-title--tight">Settle up across all groups</h1>
+  <p class="settle-banner">
+    Total payments: <strong>{{ total_before }}</strong> → <strong>{{ total_after }}</strong>
+  </p>
+</section>
+
+{% if waiting_for_me %}
+<section class="card card--left">
+  <h2 class="section-title">Batches waiting for you</h2>
+  <div class="stack-list">
+    {% for b in waiting_for_me %}
+      <div class="list-row list-row--wrap">
+        <div>
+          <strong>{{ b.other_name }}</strong> · {{ b.count }} group{{ '' if b.count == 1 else 's' }}
+          <div class="pending-note">
+            Net: {{ b.net_paise | inr }}
+          </div>
+        </div>
+        <div class="action-row">
+          <form method="post" action="{{ url_for('web.confirm_batch_web', batch_id=b.batch_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="confirm-button" type="submit">Confirm all</button>
+          </form>
+          <form method="post" action="{{ url_for('web.reject_batch_web', batch_id=b.batch_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="reject-button" type="submit">Reject all</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if started_by_me %}
+<section class="card card--left">
+  <h2 class="section-title">Batches you started</h2>
+  <div class="stack-list">
+    {% for b in started_by_me %}
+      <div class="list-row">
+        <div>
+          <strong>{{ b.other_name }}</strong> · {{ b.count }} group{{ '' if b.count == 1 else 's' }}
+          <div class="pending-note">Waiting for {{ b.other_name }} to confirm</div>
+        </div>
+        <span class="amount-even">{{ b.net_paise | inr }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="groups-section">
+  <h2 class="section-title">Cross-group summary</h2>
+  {% if counterparties %}
+    {% for cp in counterparties %}
+      <div class="card card--left">
+        <div class="group-card__top">
+          <strong class="group-card__name">{{ cp.name }}</strong>
+          {% if cp.net_paise > 0 %}
+            <span class="amount-positive">They pay you {{ cp.net_paise | inr }}</span>
+          {% elif cp.net_paise < 0 %}
+            <span class="amount-negative">You pay {{ (-cp.net_paise) | inr }}</span>
+          {% else %}
+            <span class="amount-even">Even ({{ 0 | inr }})</span>
+          {% endif %}
+        </div>
+        <p class="pending-note" style="margin-bottom: 0.75rem;">
+          Payments: {{ cp.payments_before }} → {{ cp.payments_after }}
+          {% if cp.has_pending %} · <strong>Pending settlement exists</strong>{% endif %}
+        </p>
+
+        <div class="stack-list" style="margin-bottom: 0.9rem;">
+          {% for g in cp.groups %}
+            <div class="list-row">
+              <span>{{ g.group_name }}</span>
+              <span>
+                {% if g.direction == "you_pay" %}
+                  You pay {{ g.amount_paise | inr }}
+                {% else %}
+                  They pay {{ g.amount_paise | inr }}
+                {% endif %}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if cp.net_paise < 0 and not cp.has_pending %}
+          <form method="post" action="{{ url_for('web.settle_up_all_submit') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="idempotency_key" value="{{ cp.idempotency_key }}">
+            <input type="hidden" name="counterparty_user_id" value="{{ cp.user_id }}">
+            <button class="pay-button" type="submit">
+              Settle all {{ (-cp.net_paise) | inr }} with {{ cp.name }}
+            </button>
+          </form>
+        {% elif cp.net_paise > 0 %}
+          <p class="notice">You are owed; ask {{ cp.name }} to settle.</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card">
+      <p class="error-message">No cross-group debts to settle right now.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

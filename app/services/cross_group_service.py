@@ -323,3 +323,43 @@ def resolve_cross_group_batch(me_id, batch_id, target_status):
         "status": target_status,
         "settlements": [s.to_dict() for s in updated],
     }
+
+
+def get_pending_batches_for_user(me_id):
+    rows = settlement_repository.find_pending_batches_for_user(me_id)
+    grouped = {}
+    for row in rows:
+        grouped.setdefault(row.batch_id, []).append(row)
+
+    waiting_for_me = []
+    started_by_me = []
+
+    for batch_id, batch in grouped.items():
+        other_id = next(
+            uid
+            for s in batch
+            for uid in (s.from_user_id, s.to_user_id)
+            if uid != me_id
+        )
+        other_user = user_service.get_user(other_id)
+        net_for_me = sum(
+            s.amount_paise if s.to_user_id == me_id else -s.amount_paise
+            for s in batch
+        )
+        entry = {
+            "batch_id": batch_id,
+            "other_user_id": other_id,
+            "other_name": other_user.name,
+            "net_paise": net_for_me,
+            "count": len(batch),
+            "created_at": batch[0].created_at,
+        }
+        if _is_batch_creator(batch, me_id):
+            started_by_me.append(entry)
+        else:
+            waiting_for_me.append(entry)
+
+    return {
+        "waiting_for_me": waiting_for_me,
+        "started_by_me": started_by_me,
+    }

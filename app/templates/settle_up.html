@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}OweKay — Settle up ({{ group.name }}){% endblock %}
+
+{% block content %}
+<section class="card card--left">
+  <h1 class="card-title card-title--tight">Settle up — {{ group.name }}</h1>
+  <p class="settle-banner">
+    Before: <strong>{{ before_count }}</strong> payment{{ '' if before_count == 1 else 's' }}
+    → After: <strong>{{ after_count }}</strong> payment{{ '' if after_count == 1 else 's' }}
+  </p>
+  <p style="margin-top: 0.75rem;">
+    <a class="text-link" href="{{ url_for('web.group_detail', group_id=group.id) }}">← Back to {{ group.name }}</a>
+  </p>
+</section>
+
+{% if payments %}
+  {% for p in payments %}
+    <section class="card">
+      <h2 class="card-title card-title--tight">
+        {{ p.from_name }} → {{ p.to_name }}: {{ p.amount_paise | inr }}
+      </h2>
+
+      {% if not p.upi_missing %}
+        <div class="qr-wrapper" style="margin-top: 1rem;">
+          <img
+            class="qr-image"
+            src="data:image/png;base64,{{ p.qr_png_base64 }}"
+            alt="UPI QR code for paying {{ p.to_name }}"
+          >
+        </div>
+        <a class="pay-button" href="{{ p.upi_link }}">Pay with UPI</a>
+      {% else %}
+        <div class="missing-upi" style="margin-top: 1rem;">
+          Ask {{ p.to_name }} for their UPI id
+        </div>
+      {% endif %}
+
+      <a class="secondary-button button-link" style="display: block; margin-bottom: 0.9rem;" href="{{ p.whatsapp_link }}" target="_blank" rel="noopener">
+        Nudge on WhatsApp
+      </a>
+
+      <div class="upi-box">
+        <span class="upi-label">Pay link (tap to copy)</span>
+        <code class="upi-code">{{ p.pay_url }}</code>
+      </div>
+
+      {% if p.from_user_id == me_id %}
+        <form class="paid-form" method="post" action="{{ url_for('web.create_settlement_web', group_id=group.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="idempotency_key" value="{{ p.idempotency_key }}">
+          <input type="hidden" name="to_user_id" value="{{ p.to_user_id }}">
+          <input type="hidden" name="amount_paise" value="{{ p.amount_paise }}">
+          <label class="form-label" for="utr_{{ loop.index }}">UTR / UPI reference (optional)</label>
+          <input class="form-input" id="utr_{{ loop.index }}" name="utr_ref" type="text" placeholder="e.g. UTR123456789" maxlength="30">
+          <button class="paid-button" type="submit">I've paid</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endfor %}
+{% else %}
+  <section class="card">
+    <p class="amount-even">All settled up! No payments needed.</p>
+  </section>
+{% endif %}
+
+{% if pending_settlements %}
+<section class="card card--left">
+  <h2 class="section-title">Pending settlements</h2>
+  <div class="stack-list">
+    {% for s in pending_settlements %}
+      <div class="list-row list-row--wrap">
+        <div>
+          <strong>{{ s.from_name }} → {{ s.to_name }}</strong>: {{ s.amount_paise | inr }}
+          {% if s.utr_ref %}
+            <div class="pending-note">UTR: {{ s.utr_ref }}</div>
+          {% endif %}
+          {% if s.batch_id %}
+            <div class="pending-note">
+              Part of a cross-group settlement — confirm it on the
+              <a class="text-link" href="{{ url_for('web.settle_up_all_page') }}">Settle all page</a>.
+            </div>
+          {% elif s.from_user_id == me_id %}
+            <div class="pending-note">Waiting for {{ s.to_name }} to confirm</div>
+          {% endif %}
+        </div>
+        {% if not s.batch_id and s.to_user_id == me_id %}
+          <div class="action-row">
+            <form method="post" action="{{ url_for('web.confirm_settlement_web', group_id=group.id, settlement_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ url_for('web.group_settle_up', group_id=group.id) }}">
+              <button class="confirm-button" type="submit">Confirm</button>
+            </form>
+            <form method="post" action="{{ url_for('web.reject_settlement_web', group_id=group.id, settlement_id=s.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ url_for('web.group_settle_up', group_id=group.id) }}">
+              <button class="reject-button" type="submit">Reject</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -12,6 +12,8 @@
     <nav class="header-nav">
       {% if session.get("user_id") %}
         <a class="nav-link" href="{{ url_for('web.dashboard') }}">Dashboard</a>
+        <a class="nav-link" href="{{ url_for('web.settle_up_all_page') }}">Settle all</a>
+        <a class="nav-link" href="{{ url_for('web.profile') }}">Profile</a>
         <form class="inline-form" method="post" action="{{ url_for('web.logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="nav-button" type="submit">Logout</button>
