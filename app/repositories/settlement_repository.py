@@ -1,4 +1,4 @@
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from app.extensions import db
 from app.models.settlement import Settlement
@@ -7,6 +7,39 @@ from app.services.settlement_states import CONFIRMED, PENDING
 
 def find_by_idempotency_key(idempotency_key):
     return Settlement.query.filter_by(idempotency_key=idempotency_key).first()
+
+
+def find_by_idempotency_prefix(key_prefix):
+    return (
+        Settlement.query.filter(
+            Settlement.idempotency_key.like(f"{key_prefix}:%")
+        )
+        .order_by(Settlement.id.asc())
+        .all()
+    )
+
+
+def find_by_batch_id(batch_id):
+    return (
+        Settlement.query.filter_by(batch_id=batch_id)
+        .order_by(Settlement.id.asc())
+        .all()
+    )
+
+
+def find_pending_between_users_in_groups(user_a_id, user_b_id, group_ids):
+    if not group_ids:
+        return []
+    return Settlement.query.filter(
+        Settlement.group_id.in_(group_ids),
+        Settlement.status == PENDING,
+        or_(
+            (Settlement.from_user_id == user_a_id)
+            & (Settlement.to_user_id == user_b_id),
+            (Settlement.from_user_id == user_b_id)
+            & (Settlement.to_user_id == user_a_id),
+        ),
+    ).all()
 
 
 def find_by_id_and_group(settlement_id, group_id):
@@ -26,6 +59,47 @@ def add_settlement_with_activity(settlement, activity):
         db.session.add(activity)
         db.session.commit()
         return settlement
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def add_batch_with_activities(settlements, activities):
+    try:
+        for settlement in settlements:
+            db.session.add(settlement)
+        for activity in activities:
+            db.session.add(activity)
+        db.session.commit()
+        return settlements
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def transition_batch_with_activities(
+    batch_id, new_status, resolved_at, expected_count, activities
+):
+    try:
+        rows_updated = (
+            db.session.query(Settlement)
+            .filter(
+                Settlement.batch_id == batch_id,
+                Settlement.status == PENDING,
+            )
+            .update(
+                {"status": new_status, "resolved_at": resolved_at},
+                synchronize_session="fetch",
+            )
+        )
+        if rows_updated != expected_count:
+            db.session.rollback()
+            return 0
+
+        for activity in activities:
+            db.session.add(activity)
+        db.session.commit()
+        return rows_updated
     except Exception:
         db.session.rollback()
         raise

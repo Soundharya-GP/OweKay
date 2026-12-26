@@ -54,6 +54,10 @@ responses:
             type: string
             nullable: true
             example: UTR123456789
+          batch_id:
+            type: string
+            nullable: true
+            example: null
           resolved_at:
             type: string
             nullable: true

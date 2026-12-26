@@ -1,0 +1,74 @@
+tags:
+  - Cross-group
+summary: Preview cross-group netted settle-up amounts across all groups the user belongs to (read-only)
+security:
+  - Bearer: []
+responses:
+  200:
+    description: Cross-group net summary per counterparty
+    schema:
+      type: object
+      properties:
+        counterparties:
+          type: array
+          items:
+            type: object
+            properties:
+              user_id:
+                type: integer
+                example: 2
+              name:
+                type: string
+                example: Ravi
+              net_paise:
+                type: integer
+                example: -5000
+              net_rupees:
+                type: string
+                example: "-50.00"
+              direction:
+                type: string
+                enum:
+                  - they_pay_you
+                  - you_pay_them
+                  - even
+                example: you_pay_them
+              payments_before:
+                type: integer
+                example: 2
+              payments_after:
+                type: integer
+                example: 1
+              has_pending:
+                type: boolean
+                example: false
+              groups:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    group_id:
+                      type: integer
+                      example: 1
+                    group_name:
+                      type: string
+                      example: Goa Trip
+                    amount_paise:
+                      type: integer
+                      example: 15000
+                    direction:
+                      type: string
+                      enum:
+                        - you_pay
+                        - they_pay
+                      example: you_pay
+        total_payments_before:
+          type: integer
+          example: 2
+        total_payments_after:
+          type: integer
+          example: 1
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"

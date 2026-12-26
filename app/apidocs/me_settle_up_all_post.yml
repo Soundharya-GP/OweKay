@@ -1,0 +1,102 @@
+tags:
+  - Cross-group
+summary: Record a cross-group settlement batch as PENDING for one counterparty (idempotent)
+security:
+  - Bearer: []
+parameters:
+  - in: header
+    name: Idempotency-Key
+    type: string
+    required: true
+    description: Unique key (max 52 chars) for idempotent batch creation
+    example: xgrp-settle-1-to-2-001
+  - in: body
+    name: body
+    required: true
+    schema:
+      type: object
+      required:
+        - counterparty_user_id
+      properties:
+        counterparty_user_id:
+          type: integer
+          example: 2
+responses:
+  200:
+    description: Idempotent replay — returns existing batch with created=false
+    schema:
+      type: object
+      properties:
+        created:
+          type: boolean
+          example: false
+        batch_id:
+          type: string
+          example: 550e8400-e29b-41d4-a716-446655440000
+        net_paise:
+          type: integer
+          example: -5000
+        net_rupees:
+          type: string
+          example: "-50.00"
+        payer:
+          type: object
+        receiver:
+          type: object
+        settlements:
+          type: array
+          items:
+            type: object
+        upi_link:
+          type: string
+          nullable: true
+        qr_png_base64:
+          type: string
+          nullable: true
+  201:
+    description: New cross-group settlement batch created (PENDING)
+    schema:
+      type: object
+      properties:
+        created:
+          type: boolean
+          example: true
+        batch_id:
+          type: string
+          example: 550e8400-e29b-41d4-a716-446655440000
+        net_paise:
+          type: integer
+          example: -5000
+        net_rupees:
+          type: string
+          example: "-50.00"
+        payer:
+          type: object
+        receiver:
+          type: object
+        settlements:
+          type: array
+          items:
+            type: object
+        upi_link:
+          type: string
+          nullable: true
+        qr_png_base64:
+          type: string
+          nullable: true
+  400:
+    description: Counterparty is self, no shared debts, or you are the net receiver
+    schema:
+      $ref: "#/definitions/Error"
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Counterparty user not found
+    schema:
+      $ref: "#/definitions/Error"
+  409:
+    description: Pending settlement already exists or Idempotency-Key used with different counterparty
+    schema:
+      $ref: "#/definitions/Error"

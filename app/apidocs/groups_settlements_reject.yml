@@ -48,6 +48,10 @@ responses:
           type: string
           nullable: true
           example: UTR123456789
+        batch_id:
+          type: string
+          nullable: true
+          example: null
         resolved_at:
           type: string
           example: "2026-12-25T13:30:00+00:00"

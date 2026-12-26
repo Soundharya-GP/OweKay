@@ -1,0 +1,43 @@
+tags:
+  - Cross-group
+summary: Reject all PENDING settlements in a cross-group batch atomically
+security:
+  - Bearer: []
+parameters:
+  - in: path
+    name: batch_id
+    type: string
+    required: true
+    example: 550e8400-e29b-41d4-a716-446655440000
+responses:
+  200:
+    description: All settlements in the batch rejected
+    schema:
+      type: object
+      properties:
+        batch_id:
+          type: string
+          example: 550e8400-e29b-41d4-a716-446655440000
+        status:
+          type: string
+          example: REJECTED
+        settlements:
+          type: array
+          items:
+            type: object
+  401:
+    description: Missing, invalid, or expired token
+    schema:
+      $ref: "#/definitions/Error"
+  403:
+    description: Caller created the batch; only the other person can reject
+    schema:
+      $ref: "#/definitions/Error"
+  404:
+    description: Batch not found or caller is not part of it
+    schema:
+      $ref: "#/definitions/Error"
+  409:
+    description: Batch already resolved or partially modified
+    schema:
+      $ref: "#/definitions/Error"

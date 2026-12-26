@@ -186,6 +186,11 @@ def resolve_settlement(group_id, settlement_id, actor_user_id, target_status):
             "Only the receiver can confirm or reject this settlement"
         )
 
+    if settlement.batch_id is not None:
+        raise InvalidStateTransitionError(
+            "part of a cross-group batch — confirm the batch"
+        )
+
     if not can_transition(settlement.status, target_status):
         raise InvalidStateTransitionError(
             f"Cannot transition settlement from {settlement.status} to {target_status}"

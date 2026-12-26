@@ -21,6 +21,7 @@ class Settlement(db.Model):
     idempotency_key = db.Column(db.String(64), unique=True, nullable=False)
     status = db.Column(db.String(10), nullable=False, default="PENDING")
     utr_ref = db.Column(db.String(30), nullable=True)
+    batch_id = db.Column(db.String(36), nullable=True)
     resolved_at = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(
         db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
@@ -40,6 +41,7 @@ class Settlement(db.Model):
             "idempotency_key": self.idempotency_key,
             "status": self.status,
             "utr_ref": self.utr_ref,
+            "batch_id": self.batch_id,
             "resolved_at": (
                 self.resolved_at.isoformat() if self.resolved_at else None
             ),
