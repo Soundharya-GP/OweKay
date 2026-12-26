@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}OweKay — Dashboard{% endblock %}
+
+{% block content %}
+<section class="totals-grid">
+  <div class="card total-card">
+    <span class="total-label">You owe</span>
+    <span class="total-amount amount-negative">{{ you_owe_paise | inr }}</span>
+  </div>
+  <div class="card total-card">
+    <span class="total-label">You are owed</span>
+    <span class="total-amount amount-positive">{{ you_are_owed_paise | inr }}</span>
+  </div>
+</section>
+
+<section class="card card--left">
+  <h2 class="section-title">Create group</h2>
+  <form class="create-group-form" method="post" action="{{ url_for('web.create_group_web') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input
+      class="form-input form-input--inline"
+      name="name"
+      type="text"
+      placeholder="e.g. Goa Trip"
+      required
+      maxlength="100"
+    >
+    <button class="accent-button" type="submit">Create group</button>
+  </form>
+</section>
+
+<section class="groups-section">
+  <h2 class="section-title">Your groups</h2>
+  {% if groups %}
+    <div class="groups-grid">
+      {% for g in groups %}
+        <a class="card group-card" href="{{ url_for('web.group_detail', group_id=g.id) }}">
+          <div class="group-card__top">
+            <span class="group-card__name">{{ g.name }}</span>
+            <span class="group-card__meta">{{ g.member_count }} member{{ '' if g.member_count == 1 else 's' }}</span>
+          </div>
+          <div class="group-card__balance">
+            {% if g.my_net_paise > 0 %}
+              <span class="amount-positive">You are owed {{ g.my_net_paise | inr }}</span>
+            {% elif g.my_net_paise < 0 %}
+              <span class="amount-negative">You owe {{ (-g.my_net_paise) | inr }}</span>
+            {% else %}
+              <span class="amount-even">All settled up</span>
+            {% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <p class="error-message">You're not in any groups yet. Create one above to get started!</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

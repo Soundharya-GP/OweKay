@@ -74,21 +74,42 @@ def register_error_handlers(app):
 
     @app.errorhandler(HTTPException)
     def handle_http_exception(err):
-        if not request.path.startswith("/api/"):
+        code = err.code or 500
+        if request.path.startswith("/api/"):
+            if code == 400:
+                message = "Bad request"
+            elif code == 404:
+                message = "Resource not found"
+            elif code == 405:
+                message = "Method not allowed"
+            elif code == 415:
+                message = "Unsupported media type"
+            else:
+                message = err.description or err.name
+            return error_response(message, code)
+
+        if (
+            request.path.startswith("/apidocs")
+            or request.path.startswith("/apispec")
+            or request.path.startswith("/flasgger_static")
+            or request.path.startswith("/pay")
+        ):
             return err
 
-        code = err.code or 500
-        if code == 400:
-            message = "Bad request"
-        elif code == 404:
-            message = "Resource not found"
-        elif code == 405:
-            message = "Method not allowed"
-        elif code == 415:
-            message = "Unsupported media type"
-        else:
-            message = err.description or err.name
-        return error_response(message, code)
+        titles = {
+            400: "Invalid request",
+            403: "Access denied",
+            404: "Page not found",
+        }
+        return (
+            render_template(
+                "error.html",
+                code=code,
+                title=titles.get(code, "Something went wrong"),
+                message=err.description or "Unable to complete your request.",
+            ),
+            code,
+        )
 
     @app.errorhandler(Exception)
     def handle_unexpected_exception(err):
@@ -103,7 +124,17 @@ def register_error_handlers(app):
                 ),
                 400,
             )
-        return error_response("Internal server error", 500)
+        if request.path.startswith("/api/"):
+            return error_response("Internal server error", 500)
+        return (
+            render_template(
+                "error.html",
+                code=500,
+                title="Something went wrong",
+                message="An unexpected error occurred. Please try again later.",
+            ),
+            500,
+        )
 
     @jwt.unauthorized_loader
     def handle_missing_token(reason):

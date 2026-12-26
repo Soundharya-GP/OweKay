@@ -53,3 +53,7 @@ class Config:
         )
     PUBLIC_BASE_URL = _raw_base_url.strip().rstrip("/")
     PAY_LINK_MAX_AGE = 7 * 24 * 60 * 60
+
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE") == "1"

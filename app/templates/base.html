@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}OweKay{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header site-header--nav">
+    <a class="brand-link" href="{{ url_for('web.dashboard') }}">OweKay</a>
+    <nav class="header-nav">
+      {% if session.get("user_id") %}
+        <a class="nav-link" href="{{ url_for('web.dashboard') }}">Dashboard</a>
+        <form class="inline-form" method="post" action="{{ url_for('web.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="nav-button" type="submit">Logout</button>
+        </form>
+      {% else %}
+        <a class="nav-link" href="{{ url_for('web.login') }}">Login</a>
+        <a class="nav-link" href="{{ url_for('web.register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container container--wide">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash flash--{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -2,7 +2,7 @@ from flasgger import Swagger
 from flask import Flask
 
 from app.config import Config
-from app.extensions import db, jwt
+from app.extensions import csrf, db, jwt
 from app.routes.auth_routes import auth_bp
 from app.routes.expense_routes import expense_bp
 from app.routes.group_routes import group_bp
@@ -10,7 +10,9 @@ from app.routes.health import health_bp
 from app.routes.me_routes import me_bp
 from app.routes.pay_routes import pay_bp
 from app.routes.user_routes import user_bp
+from app.routes.web_routes import web_bp
 from app.utils.errors import register_error_handlers
+from app.utils.money import format_inr
 
 
 def create_app():
@@ -19,6 +21,9 @@ def create_app():
 
     db.init_app(app)
     jwt.init_app(app)
+    csrf.init_app(app)
+
+    app.jinja_env.filters["inr"] = format_inr
 
     register_error_handlers(app)
 
@@ -41,6 +46,11 @@ def create_app():
     app.register_blueprint(group_bp)
     app.register_blueprint(expense_bp)
     app.register_blueprint(pay_bp)
+    app.register_blueprint(web_bp)
+
+    # Exempt JWT API blueprints and public /pay routes from CSRF checks
+    for bp in (health_bp, auth_bp, me_bp, user_bp, group_bp, expense_bp, pay_bp):
+        csrf.exempt(bp)
 
     swagger_template = {
         "swagger": "2.0",

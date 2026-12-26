@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}OweKay — Login{% endblock %}
+
+{% block content %}
+<section class="card card--narrow">
+  <h1 class="card-title">Log in to OweKay</h1>
+  <form class="ui-form" method="post" action="{{ url_for('web.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+    {% endif %}
+
+    <label class="form-label" for="email">Email</label>
+    <input
+      class="form-input"
+      id="email"
+      name="email"
+      type="email"
+      value="{{ email }}"
+      required
+      autocomplete="email"
+    >
+
+    <label class="form-label" for="password">Password</label>
+    <input
+      class="form-input"
+      id="password"
+      name="password"
+      type="password"
+      required
+      autocomplete="current-password"
+    >
+
+    <button class="pay-button" type="submit">Log in</button>
+  </form>
+  <p class="notice">
+    New here? <a class="text-link" href="{{ url_for('web.register') }}">Create an account</a>
+  </p>
+</section>
+{% endblock %}

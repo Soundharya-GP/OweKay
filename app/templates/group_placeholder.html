@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}OweKay — {{ group.name }}{% endblock %}
+
+{% block content %}
+<section class="card card--left">
+  <h1 class="card-title">{{ group.name }}</h1>
+  <p class="error-message">
+    {{ group.members | length }} member{{ '' if (group.members | length) == 1 else 's' }}.
+    Full group details, expenses, and settle-up controls are coming in the next step.
+  </p>
+  <p style="margin-top: 1rem;">
+    <a class="text-link" href="{{ url_for('web.dashboard') }}">← Back to dashboard</a>
+  </p>
+</section>
+{% endblock %}

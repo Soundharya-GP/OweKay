@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}OweKay — Register{% endblock %}
+
+{% block content %}
+<section class="card card--narrow">
+  <h1 class="card-title">Create your OweKay account</h1>
+  <form class="ui-form" method="post" action="{{ url_for('web.register') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label class="form-label" for="name">Name</label>
+    <input
+      class="form-input"
+      id="name"
+      name="name"
+      type="text"
+      value="{{ name }}"
+      required
+      maxlength="100"
+    >
+
+    <label class="form-label" for="email">Email</label>
+    <input
+      class="form-input"
+      id="email"
+      name="email"
+      type="email"
+      value="{{ email }}"
+      required
+      maxlength="120"
+    >
+
+    <label class="form-label" for="password">Password (min 8 characters)</label>
+    <input
+      class="form-input"
+      id="password"
+      name="password"
+      type="password"
+      required
+      minlength="8"
+    >
+
+    <button class="pay-button" type="submit">Register</button>
+  </form>
+  <p class="notice">
+    Already have an account? <a class="text-link" href="{{ url_for('web.login') }}">Log in</a>
+  </p>
+</section>
+{% endblock %}
